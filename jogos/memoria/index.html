@@ -2,7 +2,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Memória de Natal Orsegups</title>
-<meta name="claude:search" content="Jogo da memória de Natal para totem touchscreen vertical, com 16 cartas ilustradas que unem o Natal aos serviços de segurança da empresa. O jogador vira as cartas em pares, contra o cronômetro, e entra no ranking do dia digitando um apelido num teclado na tela. Visual noturno azul-marinho e dourado com neve caindo, no estilo de um quiosque interativo ou de um jogo de cartas de festa.">
+<meta name="claude:search" content="Jogo da memória de Natal para totem touchscreen vertical, com 16 cartas ilustradas que unem o Natal aos serviços de segurança da empresa. O jogador vira as cartas em pares, contra o cronômetro, e entra no ranking do mês digitando um apelido num teclado na tela. Visual noturno azul-marinho e dourado com neve caindo, no estilo de um quiosque interativo ou de um jogo de cartas de festa.">
 <meta name="claude:viewport-fit-sides" content="cover">
 
 <link rel="stylesheet" href="../../comum/poppins.css">
@@ -81,6 +81,7 @@ h1 span{display:block;color:var(--gold)}
 @keyframes fall{to{transform:translate(var(--x),104vh)}}
 .app>*:not(.snow):not(.layer){position:relative;z-index:1}
 @media (prefers-reduced-motion:reduce){.snow,.fan img,.tap{animation:none!important}.inner{transition:none}}
+.name.erro{border-color:#e5484d;animation:shake .3s}@keyframes shake{25%{translate:-8px}75%{translate:8px}}.rank ol.eu{margin-top:.3em;border-top:2px dashed rgba(247,198,0,.5);padding-top:.3em}.kb .wide{grid-column:span 3}.kb .ok{grid-column:span 4}
 </style>
 
 <div class="app" id="app">
@@ -100,15 +101,14 @@ h1 span{display:block;color:var(--gold)}
   <section class="layer" id="attract">
     <div class="fan"><img src="img/aida-mamae-noel.jpg" alt=""><img src="img/ior-noel.jpg" alt=""><img src="img/plug-rena.jpg" alt=""></div>
     <h2>Jogo da Memória<span>de Natal Orsegups</span></h2>
-    <p>Encontre os 8 pares no menor tempo e entre no ranking do dia.</p>
+    <p>Encontre os 8 pares rapidinho: quanto mais rápido, mais pontos no ranking do mês.</p>
     <button class="btn tap" id="play">Toque para jogar</button>
     <div class="rank" id="rankA"></div>
   </section>
 
   <section class="layer" id="named" hidden>
-    <h2>Você entrou<span>no ranking!</span></h2>
-    <div class="res" id="resN"></div>
-    <p>Digite seu apelido (até 10 letras). Não use seu nome completo.</p>
+    <h2>Quem vai jogar?<span>Digite seu nome</span></h2>
+    <p>Use sempre o mesmo nome: a cada partida seus pontos vão somando no ranking do mês.</p>
     <div class="name" id="nick"></div>
     <div class="kb" id="kb"></div>
   </section>
@@ -131,9 +131,6 @@ const $=id=>document.getElementById(id);
 const board=$('board'), app=$('app');
 let deck=[], open=[], lock=false, moves=0, found=0, t0=0, tick=null, idle=null, playing=false, nick='', last=null;
 
-const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
-const load=()=>{try{const r=JSON.parse(localStorage.getItem(KEY)||'{}');return r.day===today()?r.list:[]}catch(e){return []}};
-const save=l=>{try{localStorage.setItem(KEY,JSON.stringify({day:today(),list:l}))}catch(e){}};
 const fmt=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const better=(a,b)=>a.ms-b.ms||a.moves-b.moves;
@@ -188,61 +185,64 @@ board.addEventListener('click',e=>{
   }
 });
 
-function resHTML(r){return `<div class="stat"><small>Seu tempo</small><strong>${fmt(r.ms)}</strong></div><div class="stat"><small>Jogadas</small><strong>${r.moves}</strong></div>`}
 
-function rankHTML(list,me){
-  if(!list.length)return '<h3>Ranking de hoje</h3><p class="empty">Ninguém jogou hoje ainda. Seja o primeiro!</p>';
-  return '<h3>Ranking de hoje</h3><ol>'+list.map((r,i)=>`<li class="${r===me?'me':''}"><b>${i+1}º</b><span class="n">${esc(r.name)}</span><span class="t">${fmt(r.ms)}</span><span class="m">${r.moves} jog.</span></li>`).join('')+'</ol>';
+// ===== Ranking do mês por jogador (nome antes de jogar, pontos somados) =====
+const RKEY=KEY+'-mes', MAXR=400;
+const mes=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)};
+const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/\s+/g,' ').trim();
+const loadR=()=>{try{const r=JSON.parse(localStorage.getItem(RKEY)||'{}');return r.m===mes()&&Array.isArray(r.list)?r.list:[]}catch(e){return []}};
+const saveR=l=>{try{localStorage.setItem(RKEY,JSON.stringify({m:mes(),list:l.slice(0,MAXR)}))}catch(e){}};
+let player='';
+function addPts(p){const l=loadR(),k=norm(player);let r=l.find(x=>norm(x.name)===k);if(!r){r={name:player,pts:0,plays:0};l.push(r)}r.pts+=p;r.plays++;l.sort((a,b)=>b.pts-a.pts);saveR(l);return {l,r,pos:l.indexOf(r)+1}}
+function rankHTML(l,me){
+  if(!l.length)return '<h3>Ranking do mês</h3><p class="empty">Ninguém jogou este mês ainda. Seja o primeiro!</p>';
+  const row=(r,i)=>`<li class="${me&&norm(r.name)===norm(me)?'me':''}"><b>${i+1}º</b><span class="n">${esc(r.name)}</span><span class="t">${r.pts} pts</span><span class="m">${r.plays} ${r.plays===1?'partida':'partidas'}</span></li>`;
+  let h='<h3>Ranking do mês</h3><ol>'+l.slice(0,TOP).map(row).join('')+'</ol>';
+  const i=me?l.findIndex(r=>norm(r.name)===norm(me)):-1;
+  if(i>=TOP)h+='<ol class="eu">'+row(l[i],i)+'</ol>';
+  return h;
 }
+function totHTML(p,R){return `<div class="stat"><small>Pontos nesta partida</small><strong>+${p}</strong></div><div class="stat"><small>Seu total no mês</small><strong>${R.r.pts}</strong></div><div class="stat"><small>Sua posição</small><strong>${R.pos}º</strong></div>`}
+function askName(){
+  nick=player||''; drawNick(); $('attract').hidden=true; $('end').hidden=true; $('named').hidden=false;
+  clearTimeout(idle); idle=setTimeout(home,IDLE_END*2);
+}
+function drawNick(){$('nick').textContent=nick||' ';$('nick').classList.remove('erro')}
+$('kb').innerHTML='QWERTYUIOPASDFGHJKLÇZXCVBNM'.split('').map(k=>`<button data-k="${k}">${k}</button>`).join('')+'<button class="wide" data-k="sp">Espaço</button><button class="wide" data-k="del">Apagar</button><button class="wide" data-k="back">Voltar</button><button class="ok" data-k="ok">Jogar</button>';
+$('kb').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return; const k=b.dataset.k;
+  clearTimeout(idle); idle=setTimeout(home,IDLE_END*2); tone(880,.05,0,'sine',.08);
+  if(k==='del')nick=nick.slice(0,-1);
+  else if(k==='sp'){if(nick&&!nick.endsWith(' ')&&nick.length<14)nick+=' '}
+  else if(k==='back')return home();
+  else if(k==='ok'){const n=nick.replace(/\s+/g,' ').trim(); if(n.length<2){$('nick').classList.add('erro');return} player=n; return start()}
+  else if(nick.length<14)nick+=k;
+  drawNick();
+});
+function resHTML(r){return `<div class="stat"><small>Seu tempo</small><strong>${fmt(r.ms)}</strong></div><div class="stat"><small>Jogadas</small><strong>${r.moves}</strong></div>`}
 
 function win(){
   clearInterval(tick); const ms=Date.now()-t0; playing=false; $('time').textContent=fmt(ms);
-  last={ms,moves,name:''}; setTimeout(sWin,300);
-  const list=load();
-  const qualifies=list.length<TOP||better(last,list[list.length-1])<0;
-  setTimeout(()=>{qualifies?askName():showEnd(list,null)},1100);
-}
-
-function askName(){
-  nick=''; drawNick(); $('resN').innerHTML=resHTML(last); $('named').hidden=false;
-  clearTimeout(idle); idle=setTimeout(()=>commit(),IDLE_PLAY);
-}
-function drawNick(){$('nick').textContent=nick||' '}
-const KEYS='QWERTYUIOPASDFGHJKLÇZXCVBNM'.split('');
-$('kb').innerHTML=KEYS.map(k=>`<button data-k="${k}">${k}</button>`).join('')+'<button class="wide" data-k="del">Apagar</button><button class="wide" data-k="skip">Pular</button><button class="ok" data-k="ok">Salvar</button>';
-$('kb').addEventListener('click',e=>{
-  const b=e.target.closest('button'); if(!b)return; const k=b.dataset.k;
-  clearTimeout(idle); idle=setTimeout(()=>commit(),IDLE_PLAY); tone(880,.05,0,'sine',.08);
-  if(k==='del')nick=nick.slice(0,-1);
-  else if(k==='skip')return commit('Jogador');
-  else if(k==='ok')return commit();
-  else if(nick.length<10)nick+=k;
-  drawNick();
-});
-
-function commit(forced){
-  last.name=(forced||nick.trim()||'Jogador');
-  const list=load(); list.push(last); list.sort(better); const top=list.slice(0,TOP); save(top);
-  $('named').hidden=true; showEnd(top,last);
-}
-
-function showEnd(list,me){
-  $('resE').innerHTML=resHTML(last);
-  $('endT').innerHTML=me?'Muito bem!<span>Feliz Natal!</span>':'Parabéns!<span>Feliz Natal!</span>';
-  $('rankE').innerHTML=rankHTML(list,list.find(r=>r.ms===last.ms&&r.moves===last.moves&&r.name===last.name)||null);
-  $('end').hidden=false;
-  clearTimeout(idle); idle=setTimeout(home,IDLE_END);
+  last={ms,moves}; setTimeout(sWin,300);
+  const p=Math.max(100,1500-Math.round(ms/1000)*10-moves*10);
+  const R=addPts(p);
+  setTimeout(()=>{
+    $('endT').innerHTML=`Muito bem, ${esc(player)}!<span>Feliz Natal!</span>`;
+    $('resE').innerHTML=resHTML(last)+totHTML(p,R);
+    $('rankE').innerHTML=rankHTML(R.l,player);
+    $('end').hidden=false; clearTimeout(idle); idle=setTimeout(home,IDLE_END);
+  },1100);
 }
 
 function home(){
-  clearTimeout(idle); clearInterval(tick); playing=false;
+  clearTimeout(idle); clearInterval(tick); playing=false; player='';
   $('named').hidden=true; $('end').hidden=true;
-  $('rankA').innerHTML=rankHTML(load(),null); deal(); open=[]; moves=0; found=0; stats();
+  $('rankA').innerHTML=rankHTML(loadR(),null); deal(); open=[]; moves=0; found=0; stats();
   $('attract').hidden=false;
 }
 
-$('play').addEventListener('click',start);
-$('again').addEventListener('click',start);
+$('play').addEventListener('click',askName);
+$('again').addEventListener('click',()=>player?start():askName());
 $('home').addEventListener('click',home);
 document.addEventListener('contextmenu',e=>e.preventDefault());
 
