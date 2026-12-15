@@ -1,0 +1,23 @@
+PORTAL DO TOTEM ORSEGUPS - INSTALAÇÃO
+
+1. Copie a pasta "portal-totem" inteira para o totem, por exemplo em C:\Totem\portal-totem.
+   Não separe os arquivos: o portal, os jogos (pasta jogos), as fontes e as telas trabalham juntos.
+
+2. Modo quiosque no Edge (abra este, e não os jogos separados):
+   msedge.exe --kiosk "file:///C:/Totem/portal-totem/index.html" --edge-kiosk-type=fullscreen --no-first-run
+   Para abrir sozinho ao ligar: coloque um atalho com esse comando em Win+R > shell:startup.
+
+3. Navegação: segue o protótipo do Figma "Totem Orsegups — Portal interativo" (página Versão do PDF).
+   Início > Jogos > Jogo da memória / Quiz / Caça aos itens.
+   Nos jogos, os botões Voltar e Início levam de volta ao portal; "Sair" volta para Jogos.
+
+4. Inatividade: sem toque por 90 s o portal volta ao Início; dentro de um jogo, após 2 min.
+
+5. Telas: cada tela do Figma é uma imagem em telas/ com o código do quadro (ex.: 151-608.jpg = Início).
+   Para atualizar uma tela, exporte o quadro do Figma em PNG/JPG 1080x1920 e substitua o arquivo com o mesmo nome.
+
+6. Vídeos (Orsegups na mídia): coloque os arquivos MP4 na pasta videos/ com estes nomes:
+   107-52.mp4 = matéria de 19/11/2026 (Band Cidade)
+   118-98.mp4 = matéria de 20/11/2026 (NDTV, doação de sangue)
+   130-80.mp4 = matéria de 25/11/2026 (Jovem Pan, Estatuto da Segurança)
+   Sem o arquivo, a tela mostra a imagem parada e os botões de vídeo ficam inativos.

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Portal do Totem Orsegups</title>
+<meta name="claude:search" content="Portal interativo para totem vertical touchscreen de comunicação interna: tela inicial com menu de avisos, notícias, destaques, promoções, boas-vindas e jogos, navegado por toque como um quiosque. A seção Jogos abre jogo da memória, quiz e caça aos itens de Natal. Telas em azul e amarelo da marca, no formato de um aplicativo de quiosque ou sinalização digital.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="comum/poppins.css">
+<style>
+/* VOICE everyday: the company's own kiosk menu, faithful to the screens designed in Figma
+   IDEA each Figma screen shown whole, with invisible touch areas exactly where the design puts them
+   PICTURE the 1080x1920 screen itself, scaled to fill the totem
+   COLOUR brand blue #0b2a8a around the screen, gold #f7c600 on fallback buttons
+   TYPE Poppins (bundled locally) for fallback screens
+   LAYOUT one 9:16 stage centred in the viewport; touch areas positioned in percent of 1080x1920 */
+:root{color-scheme:dark;--bg:#0b1f63;--gold:#f7c600}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);overflow:hidden;user-select:none;touch-action:manipulation;font-family:Poppins,"Segoe UI",system-ui,sans-serif;color:#fff}
+.stage{position:absolute;left:50%;top:50%;width:min(100vw,calc(100vh*9/16));aspect-ratio:9/16;transform:translate(-50%,-50%);overflow:hidden;background:#1032a0}
+.stage img.tela{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.stage.in{animation:fade .25s ease}
+@keyframes fade{from{opacity:.35}to{opacity:1}}
+.vid{position:absolute;object-fit:cover;background:transparent;cursor:pointer}
+.spot{all:unset;position:absolute;cursor:pointer;border-radius:3%}
+.spot:active{background:rgba(255,255,255,.14)}
+/* tela ainda sem imagem: desenha um esboço navegável */
+.falta{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,#1e46c0,#0b2a8a 65%);display:flex;flex-direction:column;align-items:center;padding:12% 8%;text-align:center}
+.falta h1{margin:0;font-weight:800;font-size:5.2cqw;line-height:1.1}
+.falta p{margin:3% 0 0;color:#c9d4ea;font-size:2.4cqw}
+.stage{container-type:inline-size}
+.falta~.spot{border:.35cqw solid var(--gold);border-radius:999px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:2.6cqw;text-align:center;padding:0 2%}
+.falta~.spot.card{border-radius:4cqw}
+</style>
+</head>
+<body>
+<div class="stage" id="stage"></div>
+<script>
+{
+let VER='';
+const q=()=>VER?'?v='+VER:'';
+function iniciar(){
+const INICIO='151:608', IDLE=90000;
+const stage=document.getElementById('stage');
+let atual=null, idle=null;
+const fid=id=>id.replace(':','-');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rot=n=>n.replace(/^(Toque|Tique)\s*•\s*/,'').trim();
+
+function abrir(id){
+  if(!MAPA[id]) id=INICIO;
+  atual=id; const t=MAPA[id];
+  const spots=t.s.map((s,i)=>{
+    const card=s.h>150?' card':'';
+    return `<button class="spot${card}" data-i="${i}" aria-label="${esc(rot(s.n))}" style="left:${s.x/10.8}%;top:${s.y/19.2}%;width:${s.w/10.8}%;height:${s.h/19.2}%">${esc(rot(s.n))}</button>`;
+  }).join('');
+  const v=t.v?`<video class="vid" src="${t.v.src}${q()}" playsinline preload="metadata" style="left:${t.v.x/10.8}%;top:${t.v.y/19.2}%;width:${t.v.w/10.8}%;height:${t.v.h/19.2}%"></video>`:'';
+  stage.innerHTML=`<img class="tela" alt="" src="telas/${fid(id)}.jpg${q()}">${v}${spots}`;
+  const vid=stage.querySelector('video');
+  if(vid){vid.onerror=()=>vid.remove();vid.onplay=zerar;vid.onended=zerar;vid.addEventListener('click',()=>vid.paused?vid.play().catch(()=>{}):vid.pause())}
+  stage.querySelectorAll('.spot').forEach(b=>b.style.color='transparent');
+  stage.querySelector('img').onerror=()=>{
+    const img=stage.querySelector('img'); if(!img) return;
+    const d=document.createElement('div'); d.className='falta';
+    d.innerHTML=`<h1>${esc(t.n)}</h1><p>Tela em preparação</p>`;
+    img.replaceWith(d);
+    stage.querySelectorAll('.spot').forEach(b=>b.style.color='');
+  };
+  stage.classList.remove('in'); void stage.offsetWidth; stage.classList.add('in');
+  try{history.replaceState(null,'','#'+fid(id))}catch(e){}
+  zerar();
+}
+
+stage.addEventListener('click',e=>{
+  const b=e.target.closest('.spot'); if(!b) return;
+  const s=MAPA[atual].s[+b.dataset.i];
+  if(s.game) location.href=s.game+'?portal=1';
+  else if(s.media){const v=stage.querySelector('video'); if(!v) return;
+    if(s.media==='play') v.paused?v.play().catch(()=>{}):v.pause();
+    else if(s.media==='mute') v.muted=!v.muted;
+    else {v.currentTime=0; v.play().catch(()=>{})}}
+  else abrir(s.to);
+});
+
+function zerar(){clearTimeout(idle); if(atual!==INICIO) idle=setTimeout(()=>{const v=stage.querySelector('video'); if(v&&!v.paused&&!v.ended) return zerar(); abrir(INICIO)},IDLE)}
+document.addEventListener('pointerdown',zerar,true);
+document.addEventListener('contextmenu',e=>e.preventDefault());
+
+const pelaUrl=()=>{const h=(location.hash||'').slice(1).replace('-',':');return MAPA[h]?h:INICIO};
+addEventListener('hashchange',()=>{const h=pelaUrl();if(h!==atual)abrir(h)});
+abrir(pelaUrl());
+// Atualização automática: quando o totem está parado no Início, confere se há versão nova publicada
+setInterval(()=>{ if(!VER||atual!==INICIO) return;
+  fetch('versao.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim(); if(v&&v!==VER&&atual===INICIO) location.reload()}).catch(()=>{});
+},120000);
+}
+fetch('versao.txt?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').catch(()=>'').then(v=>{
+  VER=(v||'').trim();
+  const sc=document.createElement('script'); sc.src='comum/mapa.js'+q(); sc.onload=iniciar; document.body.appendChild(sc);
+});
+}
+</script>
+</body>
+</html>
