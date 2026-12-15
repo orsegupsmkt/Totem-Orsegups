@@ -56,7 +56,7 @@ function abrir(id){
     const card=s.h>150?' card':'';
     return `<button class="spot${card}" data-i="${i}" aria-label="${esc(rot(s.n))}" style="left:${s.x/10.8}%;top:${s.y/19.2}%;width:${s.w/10.8}%;height:${s.h/19.2}%">${esc(rot(s.n))}</button>`;
   }).join('');
-  const v=t.v?`<video class="vid" src="${t.v.src}${q()}" playsinline preload="metadata" style="left:${t.v.x/10.8}%;top:${t.v.y/19.2}%;width:${t.v.w/10.8}%;height:${t.v.h/19.2}%"></video>`:'';
+  const v=t.v?`<video class="vid" src="${t.v.src}${q()}" playsinline preload="metadata"${t.v.auto?' autoplay':''} style="left:${t.v.x/10.8}%;top:${t.v.y/19.2}%;width:${t.v.w/10.8}%;height:${t.v.h/19.2}%"></video>`:'';
   stage.innerHTML=`<img class="tela" alt="" src="telas/${fid(id)}.jpg${q()}">${v}${spots}`;
   const vid=stage.querySelector('video');
   if(vid){vid.onerror=()=>vid.remove();vid.onplay=zerar;vid.onended=zerar;vid.addEventListener('click',()=>vid.paused?vid.play().catch(()=>{}):vid.pause())}
