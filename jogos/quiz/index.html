@@ -1,0 +1,295 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quiz de Natal Orsegups</title>
+<meta name="claude:search" content="Quiz de perguntas e respostas para totem touchscreen vertical, com 10 perguntas sorteadas sobre a empresa, seus serviços, conquistas, mascotes e curiosidades de Natal. Quatro alternativas grandes, 15 segundos por pergunta, pontos pela rapidez, explicação depois de cada resposta e ranking do dia. Visual natalino azul-marinho e dourado com mascotes robôs, no estilo de um game show.">
+<meta name="claude:viewport-fit-sides" content="cover">
+
+<link rel="stylesheet" href="../../comum/poppins.css">
+<script src="../../comum/portal-jogo.js" defer></script>
+<style>
+/* VOICE occasion: festive company quiz on a 50" vertical touch totem
+   IDEA a Christmas game-show stage where the mascot asks the questions
+   PICTURE the mascot host above a large question card, reacting to each answer
+   COLOUR night navy #0a1a3a ground, gold #f7c600 working colour, green #41c06d right, red #d7262e wrong
+   TYPE Poppins 800 + Poppins (brand face)
+   LAYOUT one column: logo and progress, timer, host, question, four stacked answers in the lower half within reach */
+:root{color-scheme:dark;--bg:#0a1a3a;--gold:#f7c600;--red:#d7262e;--green:#41c06d;--ink:#fff;--soft:#c9d4ea;--card:#12294f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse at 50% 0%,#1e398d 0%,var(--bg) 62%);background-color:var(--bg);color:var(--ink);font:16px/1.4 Poppins,"Segoe UI",system-ui,sans-serif;overflow:hidden;user-select:none;touch-action:manipulation}
+.app{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;gap:clamp(10px,1.8vh,30px);padding:calc(env(safe-area-inset-top,0px) + clamp(14px,2.4vh,48px)) max(4vw,16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + clamp(14px,2.4vh,48px)) max(4vw,16px,env(safe-area-inset-left,0px))}
+.col{width:min(100%,1000px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.top img{height:clamp(28px,3.8vh,74px);width:auto;display:block}
+h1{margin:0;font-weight:800;font-size:clamp(22px,3vh,56px);line-height:1.05;letter-spacing:-.02em;text-align:right}
+h1 span{color:var(--gold)}
+.prog{display:flex;justify-content:space-between;align-items:baseline;gap:16px;font-size:clamp(15px,2vh,34px);color:var(--soft)}
+.prog strong{color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums}
+.prog .pts strong{color:var(--gold)}
+.dots{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(4px,.6vh,10px);margin-top:clamp(6px,1vh,16px)}
+.dots i{height:clamp(6px,.8vh,14px);border-radius:999px;background:rgba(255,255,255,.14)}
+.dots i.ok{background:var(--green)}.dots i.no{background:var(--red)}.dots i.now{background:var(--gold)}
+.track{height:clamp(10px,1.2vh,22px);border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
+.fill{height:100%;width:100%;background:var(--gold);border-radius:999px}
+.fill.low{background:var(--red)}
+.stage{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;gap:clamp(12px,2vh,34px)}
+.host{display:flex;align-items:flex-end;justify-content:center;gap:clamp(10px,2vh,30px);min-height:60px;flex:1 1 0}
+.host img{height:100%;max-height:clamp(110px,24vh,480px);width:auto;filter:drop-shadow(0 10px 20px rgba(0,0,0,.5));transition:transform .3s}
+.host img.cheer{animation:jump .6s ease 2}
+.host img.sad{transform:rotate(-6deg)}
+@keyframes jump{50%{transform:translateY(-12%)}}
+.bubble{align-self:center;background:var(--gold);color:#0a1a3a;font-weight:800;border-radius:22px 22px 22px 4px;padding:clamp(8px,1.2vh,20px) clamp(14px,2vh,32px);font-size:clamp(16px,2.4vh,44px);margin-bottom:12%}
+.bubble.no{background:#fff}
+.q{background:var(--card);border:2px solid rgba(247,198,0,.5);border-radius:clamp(14px,2vh,32px);padding:clamp(16px,2.6vh,48px);font-weight:800;font-size:clamp(20px,3.1vh,58px);line-height:1.2;letter-spacing:-.01em;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.25)}
+.q small{display:block;font-weight:600;color:var(--gold);font-size:.45em;letter-spacing:.02em;margin-bottom:.5em}
+.opts{display:grid;gap:clamp(8px,1.3vh,22px)}
+.opt{all:unset;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(10px,1.6vh,26px);align-items:center;background:#1e398d;border:3px solid transparent;border-radius:clamp(12px,1.6vh,26px);padding:clamp(12px,2vh,34px) clamp(14px,2vh,34px);font-weight:600;font-size:clamp(17px,2.5vh,46px);line-height:1.2;box-shadow:0 6px 0 #0a1a3a}
+.opt b{display:grid;place-items:center;width:1.9em;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.15);font-weight:800}
+.opt:active{transform:translateY(4px);box-shadow:0 2px 0 #0a1a3a}
+.opt.right{background:var(--green);border-color:#fff}
+.opt.wrong{background:var(--red)}
+.opt.dim{opacity:.4}
+.opts.locked .opt{pointer-events:none}
+.why{background:rgba(255,255,255,.08);border-left:6px solid var(--gold);border-radius:12px;padding:clamp(10px,1.6vh,26px);font-size:clamp(15px,2vh,36px);display:flex;gap:16px;align-items:center;justify-content:space-between}
+.why .btn{flex:none;padding:clamp(10px,1.4vh,24px) clamp(20px,3vh,50px);font-size:clamp(15px,2vh,36px)}
+.btn{all:unset;cursor:pointer;background:var(--gold);color:#0a1a3a;font-weight:800;border-radius:999px;padding:clamp(12px,1.8vh,30px) clamp(26px,4vh,70px);font-size:clamp(17px,2.4vh,42px);text-align:center;box-shadow:0 6px 0 #b48f00}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #b48f00}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:none;border:2px solid rgba(255,255,255,.4)}
+.layer{position:absolute;inset:0;z-index:5;background-color:#08142e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,2.2vh,40px);padding:calc(env(safe-area-inset-top,0px) + 24px) max(5vw,16px) calc(env(safe-area-inset-bottom,0px) + 24px);background:rgba(8,20,46,.96);text-align:center}
+.layer h2{margin:0;font-weight:800;font-size:clamp(30px,5vh,96px);line-height:1.05;letter-spacing:-.02em}
+.layer h2 span{color:var(--gold);display:block}
+.layer p{margin:0;color:var(--soft);font-size:clamp(16px,2vh,36px);max-width:26em}
+.hero{height:min(clamp(160px,26vh,500px),60vw);display:flex;align-items:flex-end;justify-content:center;gap:2%}
+.hero img{height:100%;width:auto;filter:drop-shadow(0 10px 20px rgba(0,0,0,.5));animation:sway 3s ease-in-out infinite}
+.hero img:nth-child(1),.hero img:nth-child(3){height:78%;animation-delay:.5s}
+@keyframes sway{50%{translate:0 -4%}}
+.tap{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.05)}}
+.rules{display:flex;gap:clamp(8px,1.4vh,22px);flex-wrap:wrap;justify-content:center}
+.rules span{background:rgba(255,255,255,.08);border:1px solid rgba(247,198,0,.35);border-radius:999px;padding:.4em 1em;font-size:clamp(14px,1.8vh,30px)}
+.rank{width:min(100%,clamp(300px,52vh,760px));background:rgba(255,255,255,.06);border:1px solid rgba(247,198,0,.3);border-radius:clamp(12px,1.6vh,26px);padding:clamp(12px,1.6vh,28px)}
+.rank h3{margin:0 0 8px;font-size:clamp(16px,2vh,34px);color:var(--gold);font-weight:800}
+.rank ol{list-style:none;margin:0;padding:0}
+.rank li{display:grid;grid-template-columns:2em minmax(0,1fr) auto auto;gap:12px;align-items:baseline;padding:clamp(5px,.8vh,14px) 4px;border-top:1px solid rgba(255,255,255,.1);font-size:clamp(15px,1.9vh,32px);text-align:left}
+.rank li:first-child{border-top:0}
+.rank li b{color:var(--gold)}
+.rank li .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.rank li .t{font-variant-numeric:tabular-nums;font-weight:800;white-space:nowrap}
+.rank li .m{color:var(--soft);font-size:.8em;white-space:nowrap}
+.rank li.me{background:rgba(247,198,0,.18);border-radius:10px}
+.rank .empty{color:var(--soft);font-size:clamp(14px,1.7vh,28px)}
+.res{display:flex;gap:clamp(10px,2vh,36px);justify-content:center;flex-wrap:wrap}
+.stat{background:rgba(255,255,255,.07);border:1px solid rgba(247,198,0,.35);border-radius:clamp(10px,1.4vh,22px);padding:clamp(8px,1.2vh,20px) 16px;text-align:center;min-width:8em}
+.stat small{display:block;color:var(--soft);font-size:clamp(13px,1.4vh,24px)}
+.stat strong{display:block;font-size:clamp(22px,3.2vh,58px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.name{min-width:min(100%,9em);font-size:clamp(28px,4.4vh,80px);font-weight:800;letter-spacing:.08em;border-bottom:4px solid var(--gold);min-height:1.3em;padding:0 .3em}
+.kb{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(4px,.7vh,12px);width:min(100%,clamp(320px,62vh,980px))}
+.kb button{all:unset;cursor:pointer;text-align:center;background:#1e398d;border-radius:clamp(6px,.9vh,14px);padding:clamp(10px,1.6vh,28px) 0;font-weight:800;font-size:clamp(16px,2.2vh,38px);box-shadow:0 4px 0 #0a1a3a}
+.kb button:active{transform:translateY(3px);box-shadow:none}
+.kb .wide{grid-column:span 3;background:#2c4a9e}
+.kb .ok{grid-column:span 4;background:var(--gold);color:#0a1a3a}
+.row{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+@media (prefers-reduced-motion:reduce){.hero img,.tap,.host img.cheer{animation:none!important}}
+</style>
+
+<div class="app" id="app">
+  <header class="col top"><img src="img/logo-horizontal.png" alt="Orsegups"><h1>Quiz de <span>Natal</span></h1></header>
+  <section class="col">
+    <div class="prog"><span>Pergunta <strong id="qn">1</strong> de 10</span><span class="pts"><strong id="pts">0</strong> pontos</span></div>
+    <div class="dots" id="dots"></div>
+  </section>
+  <div class="col track"><div class="fill" id="fill"></div></div>
+  <main class="col stage">
+    <div class="host"><img id="hostImg" src="img/ior.png" alt=""><div class="bubble" id="bubble" hidden></div></div>
+    <div class="q" id="q"></div>
+    <div class="opts" id="opts"></div>
+    <div class="why" id="why" hidden><span id="whyT"></span><button class="btn" id="next">Próxima</button></div>
+  </main>
+
+  <section class="layer" id="attract">
+    <div class="hero"><img src="img/aida.png" alt=""><img src="img/ior.png" alt=""><img src="img/plug.png" alt=""></div>
+    <h2>Quiz de Natal<span>Orsegups</span></h2>
+    <p>Quanto você sabe sobre a nossa empresa e sobre o Natal? Responda rápido para ganhar mais pontos.</p>
+    <div class="rules"><span>10 perguntas</span><span>15 segundos cada</span><span>Mais rápido, mais pontos</span></div>
+    <button class="btn tap" id="play">Toque para jogar</button>
+    <div class="rank" id="rankA"></div>
+  </section>
+
+  <section class="layer" id="named" hidden>
+    <h2>Você entrou<span>no ranking!</span></h2>
+    <div class="res" id="resN"></div>
+    <p>Digite seu apelido (até 10 letras). Não use seu nome completo.</p>
+    <div class="name" id="nick"></div>
+    <div class="kb" id="kb"></div>
+  </section>
+
+  <section class="layer" id="end" hidden>
+    <h2 id="endT"></h2>
+    <div class="res" id="resE"></div>
+    <div class="rank" id="rankE"></div>
+    <div class="row"><button class="btn" id="again">Jogar de novo</button><button class="btn ghost" id="home">Sair</button></div>
+  </section>
+</div>
+
+<script>
+{
+// Banco aprovado: [tema, pergunta, certa, [erradas], explicação]
+const BANK=[
+['Conquistas de 2026','Quantas vezes a Orsegups já foi eleita no Top of Mind?','24 vezes',['10 vezes','15 vezes','30 vezes'],'Em 2026 a Orsegups conquistou o Top of Mind pela 24ª vez.'],
+['Conquistas de 2026','Com qual produto a Orsegups ganhou o Prêmio ADVB de Marketing e Vendas em 2026?','Alarme 365',['Portaria Eletrônica','Gestão de Veículos','Capital Humano'],'O Alarme 365 levou o prêmio ADVB de Marketing e Vendas.'],
+['Conquistas de 2026','Qual certificação reconhece a Orsegups como um ótimo lugar para trabalhar?','GPTW',['ISO 9001','Selo Procel','Top of Mind'],'A certificação GPTW (Great Place to Work) reconhece as melhores empresas para trabalhar.'],
+['Conquistas de 2026','Qual destes reconhecimentos a Orsegups conquistou em 2026?','Prêmio Reclame Aqui',['Leão de Cannes','Prêmio Jabuti','Troféu Imprensa'],'O Prêmio Reclame Aqui é dado pelos próprios consumidores.'],
+['Conquistas de 2026','Qual selo a Orsegups conquistou em 2026 pelo respeito e pela inclusão?','Selo Segurança Sem Preconceito',['Selo Verde','Selo Inmetro','Selo Procel'],'A Orsegups também recebeu o Prêmio Diversidade Empresarial em 2026.'],
+['Conquistas de 2026','A Fundação Abrinq, que reconheceu a Orsegups em 2026, defende os direitos de quem?','Crianças e adolescentes',['Idosos','Animais','Consumidores'],'A Abrinq atua pelos direitos de crianças e adolescentes no Brasil.'],
+['A empresa','A Orsegups tem mais de quantos colaboradores?','9 mil',['900','3 mil','50 mil'],'São mais de 9 mil colaboradores, e o time continua crescendo.'],
+['A empresa','Em quais capitais a Orsegups passou a atuar recentemente?','São Paulo e Belo Horizonte',['Rio de Janeiro e Salvador','Curitiba e Porto Alegre','Brasília e Recife'],'A Orsegups chegou a São Paulo capital e a Belo Horizonte.'],
+['A empresa','Complete a assinatura da marca: "Atentos a tudo, …"','o tempo todo',['a toda hora','em todo lugar','sempre com você'],'"Atentos a tudo, o tempo todo" é a assinatura da Orsegups.'],
+['A empresa','Quantos anos a Orsegups completará em 2027?','55 anos',['40 anos','50 anos','60 anos'],'Em 2027 a Orsegups completa 55 anos de história.'],
+['A empresa','Em que mês inauguramos o Orsegups Security Hub?','Agosto',['Março','Junho','Outubro'],'O Orsegups Security Hub foi inaugurado em agosto.'],
+['A empresa','A Orsegups está presente em quantos estados?','7',['3','5','10'],'Hoje a Orsegups está presente em 7 estados.'],
+['Serviços','Qual serviço permite acompanhar a frota de veículos de uma empresa?','Gestão de Veículos',['Alarme 365','Capital Humano','Portaria Eletrônica'],'A Gestão de Veículos acompanha a frota, inclusive com checklist veicular.'],
+['Serviços','Qual serviço controla a entrada de condomínios a distância?','Portaria Eletrônica',['Alarme e Imagem','Gestão de Veículos','Capital Humano'],'Na Portaria Eletrônica, a central atende e libera a entrada remotamente.'],
+['Serviços','O que a Orsegups oferece no serviço de Capital Humano?','Equipes de asseio e apoio',['Rastreamento de carros','Câmeras de segurança','Alarmes sem fio'],'O Capital Humano coloca profissionais preparados no dia a dia dos clientes.'],
+['Serviços','Qual serviço une alarme e câmeras monitoradas?','Alarme e Imagem',['Gestão de Veículos','Capital Humano','Portaria Eletrônica'],'No Alarme e Imagem, a central vê as câmeras quando o alarme dispara.'],
+['Mascotes','Qual é o nome do robô mascote da Orsegups?','IOR',['Bit','Max','Robô'],'O IOR é o mascote da Orsegups e tem até versão de pelúcia.'],
+['Mascotes','Como se chama a mascote robô que usa coques no cabelo?','Aida',['Ana','Lia','Iris'],'A Aida é a parceira do IOR.'],
+['Mascotes','O Plug, mascote da Orsegups, é um…','Cachorro robô',['Gato robô','Drone','Carro'],'O Plug é o cachorro robô da turma.'],
+['Mascotes','O que os mascotes da Orsegups trazem no peito?','O símbolo da Orsegups',['Uma estrela','Um coração','Um relógio'],'IOR, Aida e Plug levam o anel amarelo da marca no peito.'],
+['Natal','Em qual figura histórica o Papai Noel foi inspirado?','São Nicolau',['São Jorge','São Francisco','Santo Antônio'],'São Nicolau era um bispo conhecido por dar presentes às crianças.'],
+['Natal','Quais animais puxam o trenó do Papai Noel?','Renas',['Cavalos','Cães','Ursos'],'Segundo a tradição, são nove renas.'],
+['Natal','Como se chama a rena de nariz vermelho?','Rudolph',['Dasher','Comet','Blitzen'],'Rudolph ilumina o caminho do trenó com o nariz.'],
+['Natal','De qual país veio o panetone?','Itália',['França','Portugal','Alemanha'],'O panetone nasceu em Milão, no norte da Itália.'],
+['Natal','Qual será o tema da festa de Natal da Orsegups este ano?','Country',['Anos 80','Havaiano','Circo'],'Este ano a festa de Natal da Orsegups tem tema country.']
+];
+const N=10, QTIME=15000, AUTO_NEXT=7000, IDLE_PLAY=45000, IDLE_END=30000, TOP=5, KEY='quiz-natal-orsegups';
+const HOSTS=['ior','aida','plug'];
+const $=id=>document.getElementById(id);
+let round=[], qi=0, score=0, right=0, totalMs=0, qStart=0, tick=null, autoNext=null, idle=null, answered=false, playing=false, nick='', last=null, res=[];
+
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const load=()=>{try{const r=JSON.parse(localStorage.getItem(KEY)||'{}');return r.day===today()?r.list:[]}catch(e){return []}};
+const save=l=>{try{localStorage.setItem(KEY,JSON.stringify({day:today(),list:l}))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const secs=ms=>(ms/1000).toFixed(1).replace('.',',')+' s';
+const better=(a,b)=>b.score-a.score||a.ms-b.ms;
+
+let ac=null;
+function tone(f,d=.18,delay=0,type='triangle',v=.18){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const sRight=()=>{tone(1047,.25);tone(1319,.3,.08);tone(1568,.4,.16)};
+const sWrong=()=>{tone(311,.25,0,'sine',.12);tone(262,.35,.18,'sine',.12)};
+const sWin=()=>[784,784,784,784,784,784,784,988,659,740,784].forEach((f,i)=>tone(f,.22,[0,.2,.4,.7,.9,1.1,1.4,1.6,1.8,2,2.2][i]));
+
+// sorteia 10 perguntas, no máximo 3 por tema, para variar os assuntos
+function pick(){
+  const per={}, out=[];
+  for(const q of shuffle(BANK)){ if((per[q[0]]||0)<3){out.push(q);per[q[0]]=(per[q[0]]||0)+1} if(out.length===N)break }
+  return out;
+}
+
+function dots(){$('dots').innerHTML=Array.from({length:N},(_,i)=>`<i class="${res[i]===true?'ok':res[i]===false?'no':i===qi&&playing?'now':''}"></i>`).join('')}
+
+function show(){
+  const [tema,perg,certa,erradas]=round[qi];
+  answered=false; $('why').hidden=true; $('bubble').hidden=true;
+  $('qn').textContent=qi+1; dots();
+  const h=$('hostImg'); h.className='';
+  h.src=tema==='Mascotes'?'img/logo-simbolo.png':`img/${HOSTS[qi%3]}.png`;
+  $('q').innerHTML=`<small>${esc(tema)}</small>${esc(perg)}`;
+  const opts=shuffle([certa,...erradas]);
+  $('opts').className='opts';
+  $('opts').innerHTML=opts.map((o,i)=>`<button class="opt" data-v="${esc(o)}"><b>${'ABCD'[i]}</b><span>${esc(o)}</span></button>`).join('');
+  qStart=Date.now(); clearInterval(tick); tick=setInterval(loop,100); loop();
+}
+
+function loop(){
+  const left=Math.max(0,QTIME-(Date.now()-qStart));
+  const f=$('fill'); f.style.width=(left/QTIME*100)+'%'; f.classList.toggle('low',left<5000);
+  if(!left&&!answered) answer(null);
+}
+
+function answer(btn){
+  if(answered)return; answered=true; clearInterval(tick); bump();
+  const [,,certa,,why]=round[qi], ms=Math.min(QTIME,Date.now()-qStart); totalMs+=ms;
+  const ok=btn&&btn.dataset.v===certa;
+  $('opts').classList.add('locked');
+  [...$('opts').children].forEach(b=>{b.classList.add(b.dataset.v===certa?'right':(b===btn?'wrong':'dim'))});
+  const h=$('hostImg'), bub=$('bubble');
+  if(ok){const pts=500+Math.round(500*(1-ms/QTIME));score+=pts;right++;sRight();h.classList.add('cheer');bub.className='bubble';bub.textContent=`Acertou! +${pts}`}
+  else{sWrong();h.classList.add('sad');bub.className='bubble no';bub.textContent=btn?'Quase!':'O tempo acabou!'}
+  bub.hidden=false; res[qi]=!!ok; dots(); $('pts').textContent=score;
+  $('whyT').textContent=why; $('next').textContent=qi===N-1?'Ver resultado':'Próxima'; $('why').hidden=false;
+  clearTimeout(autoNext); autoNext=setTimeout(next,AUTO_NEXT);
+}
+
+function next(){
+  clearTimeout(autoNext);
+  if(!playing)return;
+  if(qi<N-1){qi++;show()} else finish();
+}
+
+$('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)answer(b)});
+$('next').addEventListener('click',()=>{bump();next()});
+
+function start(){
+  [$('attract'),$('end'),$('named')].forEach(l=>l.hidden=true);
+  round=pick(); qi=0; score=0; right=0; totalMs=0; res=[]; playing=true;
+  $('pts').textContent=0; show(); bump();
+}
+function bump(){clearTimeout(idle);idle=setTimeout(home,IDLE_PLAY)}
+
+function resHTML(r){return `<div class="stat"><small>Pontos</small><strong>${r.score}</strong></div><div class="stat"><small>Acertos</small><strong>${r.right} de ${N}</strong></div><div class="stat"><small>Tempo total</small><strong>${secs(r.ms)}</strong></div>`}
+function rankHTML(l,me){
+  if(!l.length)return '<h3>Ranking de hoje</h3><p class="empty">Ninguém jogou hoje ainda. Seja o primeiro!</p>';
+  return '<h3>Ranking de hoje</h3><ol>'+l.map((r,i)=>`<li class="${r===me?'me':''}"><b>${i+1}º</b><span class="n">${esc(r.name)}</span><span class="t">${r.score} pts</span><span class="m">${r.right}/${N}</span></li>`).join('')+'</ol>';
+}
+
+function finish(){
+  playing=false; clearInterval(tick); clearTimeout(autoNext);
+  last={score,right,ms:totalMs,name:''};
+  if(right>=7)sWin();
+  const l=load(); const q=score>0&&(l.length<TOP||better(last,l[l.length-1])<0);
+  q?askName():showEnd(l,null);
+}
+
+function askName(){nick='';drawNick();$('resN').innerHTML=resHTML(last);$('named').hidden=false;clearTimeout(idle);idle=setTimeout(()=>commit(),IDLE_PLAY)}
+function drawNick(){$('nick').textContent=nick||' '}
+$('kb').innerHTML='QWERTYUIOPASDFGHJKLÇZXCVBNM'.split('').map(k=>`<button data-k="${k}">${k}</button>`).join('')+'<button class="wide" data-k="del">Apagar</button><button class="wide" data-k="skip">Pular</button><button class="ok" data-k="ok">Salvar</button>';
+$('kb').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return; const k=b.dataset.k;
+  clearTimeout(idle); idle=setTimeout(()=>commit(),IDLE_PLAY); tone(880,.05,0,'sine',.08);
+  if(k==='del')nick=nick.slice(0,-1);
+  else if(k==='skip')return commit('Jogador');
+  else if(k==='ok')return commit();
+  else if(nick.length<10)nick+=k;
+  drawNick();
+});
+function commit(forced){
+  last.name=forced||nick.trim()||'Jogador';
+  const l=load(); l.push(last); l.sort(better); const top=l.slice(0,TOP); save(top);
+  $('named').hidden=true; showEnd(top,last);
+}
+function showEnd(l,me){
+  const msg=right>=9?'Você é fera!':right>=6?'Muito bem!':right>=3?'Boa tentativa!':'Vale tentar de novo!';
+  $('endT').innerHTML=`${msg}<span>Feliz Natal!</span>`;
+  $('resE').innerHTML=resHTML(last); $('rankE').innerHTML=rankHTML(l,me);
+  $('end').hidden=false; clearTimeout(idle); idle=setTimeout(home,IDLE_END);
+}
+
+function home(){
+  clearTimeout(idle); clearInterval(tick); clearTimeout(autoNext); playing=false;
+  $('named').hidden=true; $('end').hidden=true;
+  $('rankA').innerHTML=rankHTML(load(),null);
+  round=pick(); qi=0; res=[]; show(); clearInterval(tick); $('fill').style.width='100%'; $('fill').classList.remove('low');
+  $('attract').hidden=false;
+}
+
+$('play').addEventListener('click',start);
+$('again').addEventListener('click',start);
+$('home').addEventListener('click',home);
+document.addEventListener('contextmenu',e=>e.preventDefault());
+home();
+}
+</script>

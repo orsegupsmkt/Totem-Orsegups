@@ -1,0 +1,299 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Caça ao IOR</title>
+<meta name="claude:search" content="Jogo de procurar e encontrar para totem touchscreen vertical: uma oficina de Papai Noel ilustrada esconde nove itens natalinos, entre eles o robô mascote vestido de Papai Noel. O jogador toca nos itens antes de o cronômetro de dois minutos acabar e entra no ranking do dia. Visual natalino azul-marinho e dourado, no estilo de um livro de achar objetos escondidos.">
+<meta name="claude:viewport-fit-sides" content="cover">
+
+<link rel="stylesheet" href="../../comum/poppins.css">
+<script src="../../comum/portal-jogo.js" defer></script>
+<style>
+/* VOICE occasion: festive seek-and-find on a 50" vertical touch totem
+   IDEA a picture book page of Santa's workshop where the mascots hide
+   PICTURE the illustrated workshop scene, as large as the screen allows, with the 9 hidden items placed on it
+   COLOUR night navy #0a1a3a ground, gold #f7c600 working colour, red #d7262e for misses, green #41c06d for finds
+   TYPE Poppins 800 + Poppins (brand face)
+   LAYOUT one column: logo and title, timer bar, scene, strip of 9 items to find */
+:root{color-scheme:dark;--bg:#0a1a3a;--gold:#f7c600;--red:#d7262e;--green:#41c06d;--ink:#fff;--soft:#c9d4ea}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse at 50% 0%,#1e398d 0%,var(--bg) 62%);background-color:var(--bg);color:var(--ink);font:16px/1.4 Poppins,"Segoe UI",system-ui,sans-serif;overflow:hidden;user-select:none;touch-action:manipulation}
+.app{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.4vh,24px);padding:calc(env(safe-area-inset-top,0px) + clamp(12px,2vh,40px)) max(3vw,16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + clamp(12px,2vh,40px)) max(3vw,16px,env(safe-area-inset-left,0px))}
+.top{width:var(--w);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.top img{height:clamp(28px,3.8vh,74px);width:auto;display:block}
+h1{margin:0;font-weight:800;font-size:clamp(22px,3vh,56px);line-height:1.05;letter-spacing:-.02em;text-align:right}
+h1 span{color:var(--gold)}
+.bar{width:var(--w);display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(10px,1.4vh,24px)}
+.bar strong{font-size:clamp(20px,2.8vh,52px);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar small{color:var(--soft);font-size:clamp(13px,1.5vh,26px);white-space:nowrap}
+.track{height:clamp(10px,1.2vh,22px);border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
+.fill{height:100%;width:100%;background:var(--gold);border-radius:999px;transition:width .25s linear}
+.fill.low{background:var(--red)}
+.scene{position:relative;width:var(--w);height:var(--h);border-radius:clamp(10px,1.4vh,24px);overflow:hidden;border:3px solid rgba(247,198,0,.6);box-shadow:0 10px 30px rgba(0,0,0,.4);background:#2a1608 url(img/cena.jpg) center/100% 100% no-repeat}
+.hid{all:unset;position:absolute;cursor:pointer;transform:translate(-50%,-50%) rotate(var(--r)) scaleX(var(--f));width:var(--s);aspect-ratio:var(--a);padding:2%}
+.hid img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;filter:saturate(.92) brightness(.95) drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+.hid.found{pointer-events:none;animation:got .7s ease forwards}
+.hid.found::after{content:"";position:absolute;inset:-12%;border:4px solid var(--green);border-radius:50%;box-shadow:0 0 0 4px rgba(65,192,109,.35)}
+.hid.hint img{animation:hint 1s ease-in-out 3}
+@keyframes got{40%{transform:translate(-50%,-50%) rotate(0) scale(1.35)}100%{transform:translate(-50%,-50%) rotate(0) scale(1.1)}}
+@keyframes hint{50%{filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 18px var(--gold)) brightness(1.3)}}
+.miss{position:absolute;width:clamp(30px,4vh,70px);aspect-ratio:1;border:4px solid var(--red);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;animation:miss .6s ease-out forwards}
+@keyframes miss{to{transform:translate(-50%,-50%) scale(1.8);opacity:0}}
+.list{width:var(--w);display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:clamp(4px,.7vh,12px)}
+.it{position:relative;aspect-ratio:1;border-radius:clamp(8px,1vh,16px);background:rgba(255,255,255,.08);border:2px solid rgba(247,198,0,.35);display:grid;place-items:center;padding:8%}
+.it img{max-width:100%;max-height:100%;object-fit:contain}
+.it.done{background:rgba(65,192,109,.25);border-color:var(--green)}
+.it.done img{opacity:.45}
+.it.done::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:800;font-size:clamp(18px,3vh,56px);text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.it.ior{border-color:var(--gold);background:rgba(247,198,0,.18)}
+.btn{all:unset;cursor:pointer;background:var(--gold);color:#0a1a3a;font-weight:800;border-radius:999px;padding:clamp(12px,1.8vh,30px) clamp(26px,4vh,70px);font-size:clamp(17px,2.4vh,42px);text-align:center;box-shadow:0 6px 0 #b48f00}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #b48f00}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:none;border:2px solid rgba(255,255,255,.4)}
+.layer{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,2.2vh,40px);padding:calc(env(safe-area-inset-top,0px) + 24px) max(5vw,16px) calc(env(safe-area-inset-bottom,0px) + 24px);background:rgba(8,20,46,.93);text-align:center}
+.layer h2{margin:0;font-weight:800;font-size:clamp(30px,5vh,96px);line-height:1.05;letter-spacing:-.02em}
+.layer h2 span{color:var(--gold);display:block}
+.layer p{margin:0;color:var(--soft);font-size:clamp(16px,2vh,36px);max-width:26em}
+.hero{height:min(clamp(160px,26vh,500px),60vw);display:flex;align-items:flex-end;justify-content:center;gap:2%}
+.hero img{height:100%;width:auto;filter:drop-shadow(0 10px 20px rgba(0,0,0,.5));animation:sway 3s ease-in-out infinite}
+.hero img:nth-child(1),.hero img:nth-child(3){height:78%;animation-delay:.5s}
+@keyframes sway{50%{translate:0 -4%}}
+.tap{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.05)}}
+.peek{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:clamp(4px,.7vh,12px);width:min(100%,clamp(300px,60vh,900px))}
+.peek img{width:100%;aspect-ratio:1;object-fit:contain;background:rgba(255,255,255,.08);border-radius:10px;padding:6%}
+.rank{width:min(100%,clamp(300px,52vh,760px));background:rgba(255,255,255,.06);border:1px solid rgba(247,198,0,.3);border-radius:clamp(12px,1.6vh,26px);padding:clamp(12px,1.6vh,28px)}
+.rank h3{margin:0 0 8px;font-size:clamp(16px,2vh,34px);color:var(--gold);font-weight:800}
+.rank ol{list-style:none;margin:0;padding:0}
+.rank li{display:grid;grid-template-columns:2em minmax(0,1fr) auto auto;gap:12px;align-items:baseline;padding:clamp(5px,.8vh,14px) 4px;border-top:1px solid rgba(255,255,255,.1);font-size:clamp(15px,1.9vh,32px);text-align:left}
+.rank li:first-child{border-top:0}
+.rank li b{color:var(--gold)}
+.rank li .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.rank li .t{font-variant-numeric:tabular-nums;font-weight:800;white-space:nowrap}
+.rank li .m{color:var(--soft);font-size:.8em;white-space:nowrap}
+.rank li.me{background:rgba(247,198,0,.18);border-radius:10px}
+.rank .empty{color:var(--soft);font-size:clamp(14px,1.7vh,28px)}
+.res{display:flex;gap:clamp(10px,2vh,36px);justify-content:center;flex-wrap:wrap}
+.stat{background:rgba(255,255,255,.07);border:1px solid rgba(247,198,0,.35);border-radius:clamp(10px,1.4vh,22px);padding:clamp(8px,1.2vh,20px) 16px;text-align:center;min-width:8em}
+.stat small{display:block;color:var(--soft);font-size:clamp(13px,1.4vh,24px)}
+.stat strong{display:block;font-size:clamp(22px,3.2vh,58px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.name{min-width:min(100%,9em);font-size:clamp(28px,4.4vh,80px);font-weight:800;letter-spacing:.08em;border-bottom:4px solid var(--gold);min-height:1.3em;padding:0 .3em}
+.kb{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(4px,.7vh,12px);width:min(100%,clamp(320px,62vh,980px))}
+.kb button{all:unset;cursor:pointer;text-align:center;background:#1e398d;border-radius:clamp(6px,.9vh,14px);padding:clamp(10px,1.6vh,28px) 0;font-weight:800;font-size:clamp(16px,2.2vh,38px);box-shadow:0 4px 0 #0a1a3a}
+.kb button:active{transform:translateY(3px);box-shadow:none}
+.kb .wide{grid-column:span 3;background:#2c4a9e}
+.kb .ok{grid-column:span 4;background:var(--gold);color:#0a1a3a}
+.row{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+@media (prefers-reduced-motion:reduce){.hero img,.tap,.hid.hint img{animation:none!important}}
+</style>
+
+<div class="app" id="app">
+  <header class="top"><img src="img/logo-horizontal.png" alt="Orsegups"><h1>Caça ao <span>IOR</span></h1></header>
+  <section class="bar"><strong id="time">2:00</strong><div class="track"><div class="fill" id="fill"></div></div><small id="count">0 de 9</small></section>
+  <main class="scene" id="scene" aria-label="Oficina do Papai Noel com itens escondidos"></main>
+  <section class="list" id="list" aria-label="Itens para encontrar"></section>
+
+  <section class="layer" id="attract">
+    <div class="hero"><img src="img/aida.png" alt=""><img src="img/ior.png" alt=""><img src="img/plug.png" alt=""></div>
+    <h2>Caça ao IOR<span>na oficina do Noel</span></h2>
+    <p>O IOR e mais 8 itens se esconderam na oficina. Encontre todos em até 2 minutos e entre no ranking do dia.</p>
+    <div class="peek" id="peek"></div>
+    <button class="btn tap" id="play">Toque para jogar</button>
+    <div class="rank" id="rankA"></div>
+  </section>
+
+  <section class="layer" id="named" hidden>
+    <h2>Você entrou<span>no ranking!</span></h2>
+    <div class="res" id="resN"></div>
+    <p>Digite seu apelido (até 10 letras). Não use seu nome completo.</p>
+    <div class="name" id="nick"></div>
+    <div class="kb" id="kb"></div>
+  </section>
+
+  <section class="layer" id="end" hidden>
+    <h2 id="endT"></h2>
+    <div class="res" id="resE"></div>
+    <div class="rank" id="rankE"></div>
+    <div class="row"><button class="btn" id="again">Jogar de novo</button><button class="btn ghost" id="home">Sair</button></div>
+  </section>
+</div>
+
+<script>
+{
+const ITEMS=[
+  {k:'ior',n:'IOR de Papai Noel',a:219/420,s:7.5},
+  {k:'aida',n:'Aida de Mamãe Noel',a:235/420,s:7.5},
+  {k:'plug',n:'Plug de rena',a:227/420,s:7.5},
+  {k:'camera',n:'Câmera de gorro',a:1,s:10},
+  {k:'treno',n:'Trenó com rastreador',a:420/415,s:11},
+  {k:'presente',n:'Presente azul',a:420/375,s:9},
+  {k:'interfone',n:'Controle de acesso',a:331/420,s:8.5},
+  {k:'noel',n:'Papai Noel na central',a:420/380,s:12},
+  {k:'casinha',n:'Casinha de Natal',a:420/411,s:11}
+];
+const SCENE_AR=1520/2688, LIMIT=120000, HINT_AFTER=30000, IDLE_END=30000, IDLE_PLAY=45000, TOP=5, KEY='caca-ao-ior-orsegups';
+const $=id=>document.getElementById(id);
+const app=$('app'), scene=$('scene'), list=$('list');
+let found=0, misses=0, t0=0, tick=null, idle=null, playing=false, lastFind=0, hinted=0, nick='', last=null;
+
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const load=()=>{try{const r=JSON.parse(localStorage.getItem(KEY)||'{}');return r.day===today()?r.list:[]}catch(e){return []}};
+const save=l=>{try{localStorage.setItem(KEY,JSON.stringify({day:today(),list:l}))}catch(e){}};
+const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const better=(a,b)=>a.ms-b.ms||a.misses-b.misses;
+
+function size(){
+  const cs=getComputedStyle(app), r=app.getBoundingClientRect();
+  const W=r.width-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+  const H=r.height-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  const gap=parseFloat(cs.rowGap||cs.gap);
+  // largura da faixa de itens = largura da cena; altura da faixa ≈ largura/9
+  const fixed=document.querySelector('.top').offsetHeight+document.querySelector('.bar').offsetHeight+gap*3;
+  let w=Math.min(W,1400);
+  let h=w/SCENE_AR;
+  if(h+w/9+fixed>H){ w=(H-fixed)/(1/SCENE_AR+1/9); h=w/SCENE_AR }
+  w=Math.max(220,w); h=Math.max(220/SCENE_AR,h);
+  app.style.setProperty('--w',w+'px'); app.style.setProperty('--h',h+'px');
+}
+const sizeObs=new ResizeObserver(size); sizeObs.observe(app);
+
+let ac=null;
+function tone(f,d=.18,delay=0,type='triangle',v=.18){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const sFind=()=>{tone(1047,.25);tone(1319,.3,.08);tone(1568,.4,.16)};
+const sMiss=()=>tone(200,.18,0,'sine',.1);
+const sWin=()=>[784,784,784,784,784,784,784,988,659,740,784].forEach((f,i)=>tone(f,.22,[0,.2,.4,.7,.9,1.1,1.4,1.6,1.8,2,2.2][i]));
+const sOver=()=>[523,494,466,440].forEach((f,i)=>tone(f,.35,i*.3,'sine',.12));
+
+// posições sorteadas sem sobreposição, longe das bordas
+function place(){
+  const pos=[];
+  ITEMS.forEach(it=>{
+    let best=null,bestD=-1;
+    for(let tries=0;tries<300;tries++){
+      const x=8+Math.random()*84, y=7+Math.random()*86;
+      const d=pos.length?Math.min(...pos.map(p=>Math.hypot((p.x-x),(p.y-y)*SCENE_AR))):99;
+      if(d>13){best={x,y};break}
+      if(d>bestD){bestD=d;best={x,y}}
+    }
+    pos.push(best);
+  });
+  return pos;
+}
+
+function setup(){
+  const pos=place();
+  scene.innerHTML=ITEMS.map((it,i)=>{
+    const r=(Math.random()*30-15).toFixed(1), f=Math.random()<.35?-1:1, s=(it.s*(.85+Math.random()*.3)).toFixed(2);
+    return `<button class="hid" data-k="${it.k}" aria-label="${it.n}" style="left:${pos[i].x}%;top:${pos[i].y}%;--s:${s}%;--a:${it.a};--r:${r}deg;--f:${f}"><img src="img/${it.k}.png" alt="" draggable="false"></button>`;
+  }).join('');
+  list.innerHTML=ITEMS.map(it=>`<div class="it${it.k==='ior'?' ior':''}" data-k="${it.k}" title="${it.n}"><img src="img/${it.k}.png" alt="${it.n}"></div>`).join('');
+  found=0; misses=0; draw();
+}
+
+function draw(){
+  const left=playing?LIMIT-(Date.now()-t0):LIMIT;
+  $('time').textContent=fmt(left);
+  const fill=$('fill'); fill.style.width=(Math.max(0,left)/LIMIT*100)+'%'; fill.classList.toggle('low',left<20000);
+  $('count').textContent=found+' de 9';
+}
+
+function start(){
+  [$('attract'),$('end'),$('named')].forEach(l=>l.hidden=true);
+  setup(); playing=true; t0=Date.now(); lastFind=t0; hinted=0;
+  clearInterval(tick); tick=setInterval(loop,250); bump();
+}
+
+function loop(){
+  draw();
+  const now=Date.now();
+  if(now-t0>=LIMIT) return timeUp();
+  if(now-lastFind>HINT_AFTER && now-hinted>HINT_AFTER){
+    const rest=[...scene.querySelectorAll('.hid:not(.found)')];
+    const pick=rest.find(b=>b.dataset.k==='ior')||rest[Math.floor(Math.random()*rest.length)];
+    if(pick){pick.classList.remove('hint');void pick.offsetWidth;pick.classList.add('hint');hinted=now}
+  }
+}
+
+function bump(){clearTimeout(idle);idle=setTimeout(home,IDLE_PLAY)}
+
+scene.addEventListener('click',e=>{
+  if(!playing)return; bump();
+  const b=e.target.closest('.hid');
+  if(b&&!b.classList.contains('found')){
+    b.classList.add('found'); b.classList.remove('hint'); sFind(); found++; lastFind=Date.now();
+    list.querySelector(`[data-k="${b.dataset.k}"]`).classList.add('done');
+    draw(); if(found===ITEMS.length) win();
+    return;
+  }
+  if(b)return;
+  misses++; sMiss();
+  const r=scene.getBoundingClientRect(), m=document.createElement('span');
+  m.className='miss'; m.style.left=(e.clientX-r.left)+'px'; m.style.top=(e.clientY-r.top)+'px';
+  scene.appendChild(m); setTimeout(()=>m.remove(),650);
+});
+
+function resHTML(r){return `<div class="stat"><small>Seu tempo</small><strong>${fmt(r.ms).replace(/^0:/,'0:')}</strong></div><div class="stat"><small>Toques errados</small><strong>${r.misses}</strong></div>`}
+function rankHTML(list,me){
+  if(!list.length)return '<h3>Ranking de hoje</h3><p class="empty">Ninguém achou o IOR hoje ainda. Seja o primeiro!</p>';
+  return '<h3>Ranking de hoje</h3><ol>'+list.map((r,i)=>`<li class="${r===me?'me':''}"><b>${i+1}º</b><span class="n">${esc(r.name)}</span><span class="t">${fmt(r.ms)}</span><span class="m">${r.misses} ${r.misses===1?'erro':'erros'}</span></li>`).join('')+'</ol>';
+}
+
+function stop(){playing=false;clearInterval(tick)}
+
+function win(){
+  stop(); const ms=Date.now()-t0; last={ms,misses,name:''}; setTimeout(sWin,250);
+  const l=load(); const q=l.length<TOP||better(last,l[l.length-1])<0;
+  setTimeout(()=>{q?askName():showEnd(l,null,true)},1300);
+}
+
+function timeUp(){
+  stop(); sOver(); draw();
+  scene.querySelectorAll('.hid:not(.found)').forEach(b=>b.classList.add('hint'));
+  setTimeout(()=>{
+    $('endT').innerHTML='O tempo acabou!<span>Quase lá!</span>';
+    $('resE').innerHTML=`<div class="stat"><small>Itens encontrados</small><strong>${found} de 9</strong></div>`;
+    $('rankE').innerHTML=rankHTML(load(),null);
+    $('end').hidden=false; clearTimeout(idle); idle=setTimeout(home,IDLE_END);
+  },2600);
+}
+
+function askName(){nick='';drawNick();$('resN').innerHTML=resHTML(last);$('named').hidden=false;clearTimeout(idle);idle=setTimeout(()=>commit(),IDLE_PLAY)}
+function drawNick(){$('nick').textContent=nick||' '}
+$('kb').innerHTML='QWERTYUIOPASDFGHJKLÇZXCVBNM'.split('').map(k=>`<button data-k="${k}">${k}</button>`).join('')+'<button class="wide" data-k="del">Apagar</button><button class="wide" data-k="skip">Pular</button><button class="ok" data-k="ok">Salvar</button>';
+$('kb').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return; const k=b.dataset.k;
+  clearTimeout(idle); idle=setTimeout(()=>commit(),IDLE_PLAY); tone(880,.05,0,'sine',.08);
+  if(k==='del')nick=nick.slice(0,-1);
+  else if(k==='skip')return commit('Jogador');
+  else if(k==='ok')return commit();
+  else if(nick.length<10)nick+=k;
+  drawNick();
+});
+function commit(forced){
+  last.name=forced||nick.trim()||'Jogador';
+  const l=load(); l.push(last); l.sort(better); const top=l.slice(0,TOP); save(top);
+  $('named').hidden=true; showEnd(top,last,true);
+}
+function showEnd(l,me,won){
+  $('endT').innerHTML=won?'Você achou o IOR!<span>Feliz Natal!</span>':'';
+  $('resE').innerHTML=resHTML(last);
+  $('rankE').innerHTML=rankHTML(l,me);
+  $('end').hidden=false; clearTimeout(idle); idle=setTimeout(home,IDLE_END);
+}
+
+function home(){
+  clearTimeout(idle); stop();
+  $('named').hidden=true; $('end').hidden=true;
+  $('rankA').innerHTML=rankHTML(load(),null);
+  setup(); draw(); $('attract').hidden=false;
+}
+
+$('peek').innerHTML=ITEMS.map(it=>`<img src="img/${it.k}.png" alt="${it.n}">`).join('');
+$('play').addEventListener('click',start);
+$('again').addEventListener('click',start);
+$('home').addEventListener('click',home);
+document.addEventListener('contextmenu',e=>e.preventDefault());
+home();
+}
+</script>
