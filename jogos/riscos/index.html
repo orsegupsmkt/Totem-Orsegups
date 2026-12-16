@@ -1,0 +1,297 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
+<script src="../../comum/trava-toque.js"></script>
+<title>Encontre os riscos</title>
+<meta name="claude:search" content="Jogo educativo de segurança para totem touchscreen vertical: o jogador procura oito falhas de segurança escondidas numa cena ilustrada de casa ou condomínio, como janela aberta, portão destrancado e câmera mal posicionada. Cada falha achada mostra uma dica de prevenção. Visual azul-marinho e amarelo da marca, com cronômetro e ranking do mês, no estilo de um jogo de encontrar diferenças.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="../../comum/poppins.css">
+<script src="../../comum/portal-jogo.js" defer></script>
+<style>
+/* VOICE everyday/educational game on a 50" vertical touch totem
+   IDEA a security inspector's checklist: find the 8 failures in the scene before time runs out
+   PICTURE the illustrated scene, as large as the screen allows; found risks get a green frame and a tip
+   COLOUR navy #0a1a3a ground, brand yellow #f7c600, red #d7262e misses, green #41c06d finds
+   TYPE Poppins 800 + Poppins (brand face)
+   LAYOUT one column: logo and title, timer bar, scene, checklist of 8 risks (2 rows of 4) */
+:root{color-scheme:dark;--bg:#0a1a3a;--gold:#f7c600;--red:#d7262e;--green:#41c06d;--ink:#fff;--soft:#c9d4ea}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse at 50% 0%,#1e398d 0%,var(--bg) 62%);background-color:var(--bg);color:var(--ink);font:16px/1.4 Poppins,"Segoe UI",system-ui,sans-serif;overflow:hidden;user-select:none}
+.app{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.2vh,22px);padding:calc(env(safe-area-inset-top,0px) + clamp(12px,2vh,40px)) max(3vw,16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + clamp(12px,2vh,40px)) max(3vw,16px,env(safe-area-inset-left,0px))}
+.top{width:var(--w);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.top img{height:clamp(28px,3.8vh,74px);width:auto;display:block}
+h1{margin:0;font-weight:800;font-size:clamp(22px,3vh,56px);line-height:1.05;letter-spacing:-.02em;text-align:right}
+h1 span{color:var(--gold)}
+.bar{width:var(--w);display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(10px,1.4vh,24px)}
+.bar strong{font-size:clamp(20px,2.8vh,52px);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar small{color:var(--soft);font-size:clamp(13px,1.5vh,26px);white-space:nowrap}
+.track{height:clamp(10px,1.2vh,22px);border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
+.fill{height:100%;width:100%;background:var(--gold);border-radius:999px;transition:width .25s linear}
+.fill.low{background:var(--red)}
+.scene{position:relative;width:var(--w);height:var(--h);border-radius:clamp(10px,1.4vh,24px);overflow:hidden;border:3px solid rgba(247,198,0,.6);box-shadow:0 10px 30px rgba(0,0,0,.4);background:#0a1a3a center/100% 100% no-repeat}
+.risk{all:unset;position:absolute;cursor:pointer;border-radius:12px}
+.risk.found{pointer-events:none;outline:5px solid var(--green);outline-offset:2px;background:rgba(65,192,109,.18);animation:got .6s ease}
+.risk.found::after{content:"✓";position:absolute;right:-12px;top:-12px;width:clamp(26px,3.2vh,60px);aspect-ratio:1;border-radius:50%;background:var(--green);color:#fff;font-weight:800;display:grid;place-items:center;font-size:clamp(14px,1.8vh,34px);box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.risk.hint{animation:hint 1s ease-in-out 3}
+.risk.lost{outline:5px dashed var(--gold);outline-offset:2px}
+@keyframes got{50%{transform:scale(1.06)}}
+@keyframes hint{50%{box-shadow:0 0 0 6px rgba(247,198,0,.7),0 0 30px rgba(247,198,0,.8)}}
+.miss{position:absolute;width:clamp(30px,4vh,70px);aspect-ratio:1;border:4px solid var(--red);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;animation:miss .6s ease-out forwards}
+@keyframes miss{to{transform:translate(-50%,-50%) scale(1.8);opacity:0}}
+.tip{position:absolute;left:4%;right:4%;bottom:3%;z-index:3;background:rgba(10,26,58,.94);border:3px solid var(--green);border-radius:clamp(10px,1.4vh,22px);padding:clamp(10px,1.4vh,24px) clamp(12px,1.8vh,30px);font-size:clamp(14px,1.8vh,32px);line-height:1.3;box-shadow:0 8px 24px rgba(0,0,0,.5);pointer-events:none;transition:opacity .3s,transform .3s}
+.tip b{display:block;color:var(--gold);font-size:1.1em}
+.tip.off{opacity:0;transform:translateY(12px)}
+.list{width:var(--w);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(4px,.7vh,12px)}
+.it{position:relative;border-radius:clamp(8px,1vh,16px);background:rgba(255,255,255,.08);border:2px solid rgba(247,198,0,.35);padding:clamp(6px,.9vh,16px) 6px;text-align:center;font-weight:600;font-size:clamp(11px,1.35vh,24px);line-height:1.15;color:var(--soft);display:grid;place-items:center;min-height:calc(var(--w)/11)}
+.it.done{background:rgba(65,192,109,.25);border-color:var(--green);color:#fff}
+.it.done::before{content:"✓ "}
+.btn{all:unset;cursor:pointer;background:var(--gold);color:#0a1a3a;font-weight:800;border-radius:999px;padding:clamp(12px,1.8vh,30px) clamp(26px,4vh,70px);font-size:clamp(17px,2.4vh,42px);text-align:center;box-shadow:0 6px 0 #b48f00}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #b48f00}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:none;border:2px solid rgba(255,255,255,.4)}
+.layer{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,2.2vh,40px);padding:calc(env(safe-area-inset-top,0px) + 24px) max(5vw,16px) calc(env(safe-area-inset-bottom,0px) + 24px);background:rgba(8,20,46,.94);text-align:center}
+.layer h2{margin:0;font-weight:800;font-size:clamp(30px,5vh,96px);line-height:1.05;letter-spacing:-.02em}
+.layer h2 span{color:var(--gold);display:block}
+.layer p{margin:0;color:var(--soft);font-size:clamp(16px,2vh,36px);max-width:26em}
+.hero{display:flex;justify-content:center;gap:3%;height:clamp(150px,24vh,460px)}
+.hero img{height:100%;width:auto;border-radius:clamp(8px,1vh,18px);border:3px solid var(--gold);box-shadow:0 10px 24px rgba(0,0,0,.5)}
+.hero img:nth-child(odd){rotate:-4deg}.hero img:nth-child(even){rotate:4deg;translate:0 4%}
+.tap{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.05)}}
+.rank{width:min(100%,clamp(300px,52vh,760px));background:rgba(255,255,255,.06);border:1px solid rgba(247,198,0,.3);border-radius:clamp(12px,1.6vh,26px);padding:clamp(12px,1.6vh,28px)}
+.rank h3{margin:0 0 8px;font-size:clamp(16px,2vh,34px);color:var(--gold);font-weight:800}
+.rank ol{list-style:none;margin:0;padding:0}
+.rank li{display:grid;grid-template-columns:2em minmax(0,1fr) auto auto;gap:12px;align-items:baseline;padding:clamp(5px,.8vh,14px) 4px;border-top:1px solid rgba(255,255,255,.1);font-size:clamp(15px,1.9vh,32px);text-align:left}
+.rank li:first-child{border-top:0}
+.rank li b{color:var(--gold)}
+.rank li .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.rank li .t{font-variant-numeric:tabular-nums;font-weight:800;white-space:nowrap}
+.rank li .m{color:var(--soft);font-size:.8em;white-space:nowrap}
+.rank li.me{background:rgba(247,198,0,.18);border-radius:10px}
+.rank ol.eu{margin-top:.3em;border-top:2px dashed rgba(247,198,0,.5);padding-top:.3em}
+.rank .empty{color:var(--soft);font-size:clamp(14px,1.7vh,28px)}
+.res{display:flex;gap:clamp(10px,2vh,36px);justify-content:center;flex-wrap:wrap}
+.stat{background:rgba(255,255,255,.07);border:1px solid rgba(247,198,0,.35);border-radius:clamp(10px,1.4vh,22px);padding:clamp(8px,1.2vh,20px) 16px;text-align:center;min-width:8em}
+.stat small{display:block;color:var(--soft);font-size:clamp(13px,1.4vh,24px)}
+.stat strong{display:block;font-size:clamp(22px,3.2vh,58px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.learn{width:min(100%,clamp(300px,60vh,900px));text-align:left;background:rgba(255,255,255,.06);border:1px solid rgba(247,198,0,.3);border-radius:clamp(12px,1.6vh,26px);padding:clamp(10px,1.4vh,24px) clamp(14px,2vh,32px);font-size:clamp(13px,1.6vh,28px);color:var(--soft)}
+.learn b{color:var(--gold)}
+.name{min-width:min(100%,9em);font-size:clamp(28px,4.4vh,80px);font-weight:800;letter-spacing:.08em;border-bottom:4px solid var(--gold);min-height:1.3em;padding:0 .3em}
+.name.erro{border-color:#e5484d;animation:shake .3s}
+@keyframes shake{25%{translate:-8px}75%{translate:8px}}
+.kb{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(4px,.7vh,12px);width:min(100%,clamp(320px,62vh,980px))}
+.kb button{all:unset;cursor:pointer;text-align:center;background:#1e398d;border-radius:clamp(6px,.9vh,14px);padding:clamp(10px,1.6vh,28px) 0;font-weight:800;font-size:clamp(16px,2.2vh,38px);box-shadow:0 4px 0 #0a1a3a}
+.kb button:active{transform:translateY(3px);box-shadow:none}
+.kb .wide{grid-column:span 3;background:#2c4a9e}
+.kb .ok{grid-column:span 4;background:var(--gold);color:#0a1a3a}
+.row{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+@media (prefers-reduced-motion:reduce){.tap,.risk.hint,.risk.found{animation:none!important}}
+</style>
+
+<div class="app" id="app">
+  <header class="top"><img src="img/logo-horizontal.png" alt="Orsegups"><h1>Encontre os <span>riscos</span></h1></header>
+  <section class="bar"><strong id="time">1:30</strong><div class="track"><div class="fill" id="fill"></div></div><small id="count">0 de 8</small></section>
+  <main class="scene" id="scene" aria-label="Cena com falhas de segurança escondidas"></main>
+  <section class="list" id="list" aria-label="Falhas para encontrar"></section>
+
+  <section class="layer" id="attract">
+    <div class="hero" id="hero"></div>
+    <h2>Encontre os riscos<span>Olhar de segurança</span></h2>
+    <p>Cada cena esconde 8 falhas de segurança. Toque em todas antes do tempo acabar: cada falha vale pontos e traz uma dica de proteção.</p>
+    <button class="btn tap" id="play">Toque para jogar</button>
+    <div class="rank" id="rankA"></div>
+  </section>
+
+  <section class="layer" id="named" hidden>
+    <h2>Quem vai jogar?<span>Digite seu nome</span></h2>
+    <p>Use sempre o mesmo nome: a cada partida seus pontos vão somando no ranking do mês.</p>
+    <div class="name" id="nick"></div>
+    <div class="kb" id="kb"></div>
+  </section>
+
+  <section class="layer" id="end" hidden>
+    <h2 id="endT"></h2>
+    <div class="res" id="resE"></div>
+    <div class="learn" id="learn"></div>
+    <div class="rank" id="rankE"></div>
+    <div class="row"><button class="btn" id="again">Jogar de novo</button><button class="btn ghost" id="home">Sair</button></div>
+  </section>
+</div>
+
+<script>
+{
+// x, y, w, h em % da cena. Cenas: 1520 x 2688.
+const SCENES=[
+ {k:'casa',n:'a casa',risks:[
+  {x:2,y:16,w:40,h:17,n:'Janela aberta',t:'Feche e trave as janelas ao sair: são a entrada mais usada em furtos.'},
+  {x:37,y:48,w:24,h:36,n:'Portão destrancado',t:'Portão sempre trancado, até numa saída rápida.'},
+  {x:45,y:39.5,w:20,h:5,n:'Chave no tapete',t:'Chave escondida perto da porta é o primeiro lugar que o ladrão procura.'},
+  {x:73,y:10,w:13,h:6,n:'Câmera fora de posição',t:'A câmera precisa enxergar a entrada. Confira o ângulo e a imagem no app.'},
+  {x:67,y:15,w:8,h:9,n:'Sensor solto',t:'Sensor de alarme solto não dispara. Chame a manutenção da Orsegups.'},
+  {x:79,y:20,w:16,h:23,n:'Escada no muro',t:'Escada à vista vira acesso fácil ao muro. Guarde em local fechado.'},
+  {x:4,y:55,w:23,h:13,n:'Cartas acumuladas',t:'Correspondência acumulada mostra que a casa está vazia.'},
+  {x:82,y:54,w:14,h:13,n:'Luz queimada',t:'Área escura facilita a aproximação. Mantenha a iluminação funcionando.'}]},
+ {k:'condominio',n:'o condomínio',risks:[
+  {x:64,y:24,w:36,h:20,n:'Garagem aberta',t:'O portão da garagem deve fechar logo depois de cada veículo.'},
+  {x:30,y:21,w:26,h:12,n:'Portaria vazia',t:'A portaria nunca pode ficar sem controle. A portaria remota Orsegups funciona 24h.'},
+  {x:2,y:48,w:9,h:11,n:'Interfone quebrado',t:'Sem interfone, o visitante entra sem ser identificado.'},
+  {x:57,y:17,w:8,h:10,n:'Câmera desligada',t:'Câmera torta ou desligada não registra nada.'},
+  {x:5,y:61,w:23,h:18,n:'Lixo junto ao muro',t:'Volumes encostados no muro viram degrau para pular.'},
+  {x:12,y:17,w:12,h:13,n:'Cerca elétrica solta',t:'Cerca solta ou rompida perde a função. Inspecione sempre.'},
+  {x:39,y:42,w:22,h:26,n:'Porta do hall aberta',t:'Porta escorada anula o controle de acesso.'},
+  {x:82,y:44,w:15,h:9,n:'Poste apagado',t:'Iluminação queimada cria pontos cegos para câmeras e vigilância.'}]}
+];
+const SCENE_AR=1520/2688, LIMIT=90000, HINT_AFTER=25000, IDLE_END=30000, IDLE_PLAY=45000, TOP=5, KEY='encontre-os-riscos-orsegups', N=8;
+const $=id=>document.getElementById(id);
+const app=$('app'), scene=$('scene'), list=$('list');
+let S=SCENES[0], found=0, misses=0, t0=0, tick=null, idle=null, playing=false, lastFind=0, hinted=0, nick='', last=null, tipT=null, lastScene=-1;
+
+const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function size(){
+  const cs=getComputedStyle(app), r=app.getBoundingClientRect();
+  const W=r.width-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+  const H=r.height-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  const gap=parseFloat(cs.rowGap||cs.gap);
+  const fixed=document.querySelector('.top').offsetHeight+document.querySelector('.bar').offsetHeight+gap*3;
+  let w=Math.min(W,1400), h=w/SCENE_AR;
+  if(h+w/4.6+fixed>H){ w=(H-fixed)/(1/SCENE_AR+1/4.6); h=w/SCENE_AR }
+  w=Math.max(220,w); h=Math.max(220/SCENE_AR,h);
+  app.style.setProperty('--w',w+'px'); app.style.setProperty('--h',h+'px');
+}
+const sizeObs=new ResizeObserver(size); sizeObs.observe(app);
+
+let ac=null;
+function tone(f,d=.18,delay=0,type='triangle',v=.18){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const sFind=()=>{tone(1047,.25);tone(1319,.3,.08);tone(1568,.4,.16)};
+const sMiss=()=>tone(200,.18,0,'sine',.1);
+const sWin=()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.25,i*.16));
+const sOver=()=>[523,494,466,440].forEach((f,i)=>tone(f,.35,i*.3,'sine',.12));
+
+function setup(){
+  let i; do{ i=Math.floor(Math.random()*SCENES.length) }while(SCENES.length>1&&i===lastScene); lastScene=i; S=SCENES[i];
+  scene.style.backgroundImage=`url(img/${S.k}.jpg)`;
+  scene.innerHTML=S.risks.map((r,j)=>`<button class="risk" data-i="${j}" aria-label="${esc(r.n)}" style="left:${r.x}%;top:${r.y}%;width:${r.w}%;height:${r.h}%"></button>`).join('')+'<div class="tip off" id="tip"></div>';
+  list.innerHTML=S.risks.map((r,j)=>`<div class="it" data-i="${j}">${esc(r.n)}</div>`).join('');
+  found=0; misses=0; draw();
+}
+
+function draw(){
+  const left=playing?LIMIT-(Date.now()-t0):LIMIT;
+  $('time').textContent=fmt(left);
+  const fill=$('fill'); fill.style.width=(Math.max(0,left)/LIMIT*100)+'%'; fill.classList.toggle('low',left<15000);
+  $('count').textContent=found+' de '+N;
+}
+
+function showTip(r){
+  const t=$('tip'); if(!t)return;
+  t.innerHTML=`<b>${esc(r.n)}</b>${esc(r.t)}`; t.classList.remove('off');
+  clearTimeout(tipT); tipT=setTimeout(()=>t.classList.add('off'),3800);
+}
+
+function start(){
+  [$('attract'),$('end'),$('named')].forEach(l=>l.hidden=true);
+  setup(); playing=true; t0=Date.now(); lastFind=t0; hinted=0;
+  clearInterval(tick); tick=setInterval(loop,250); bump();
+}
+
+function loop(){
+  draw();
+  const now=Date.now();
+  if(now-t0>=LIMIT) return timeUp();
+  if(now-lastFind>HINT_AFTER && now-hinted>HINT_AFTER){
+    const rest=[...scene.querySelectorAll('.risk:not(.found)')];
+    const pick=rest[Math.floor(Math.random()*rest.length)];
+    if(pick){pick.classList.remove('hint');void pick.offsetWidth;pick.classList.add('hint');hinted=now}
+  }
+}
+
+function bump(){clearTimeout(idle);idle=setTimeout(home,IDLE_PLAY)}
+
+scene.addEventListener('click',e=>{
+  if(!playing)return; bump();
+  const b=e.target.closest('.risk');
+  if(b&&!b.classList.contains('found')){
+    const r=S.risks[+b.dataset.i];
+    b.classList.add('found'); b.classList.remove('hint'); sFind(); found++; lastFind=Date.now();
+    list.querySelector(`[data-i="${b.dataset.i}"]`).classList.add('done');
+    showTip(r); draw(); if(found===N) win();
+    return;
+  }
+  if(b)return;
+  misses++; sMiss();
+  const rc=scene.getBoundingClientRect(), m=document.createElement('span');
+  m.className='miss'; m.style.left=(e.clientX-rc.left)+'px'; m.style.top=(e.clientY-rc.top)+'px';
+  scene.appendChild(m); setTimeout(()=>m.remove(),650);
+});
+
+// ===== Ranking do mês por jogador (nome antes de jogar, pontos somados) =====
+const RKEY=KEY+'-mes', MAXR=400;
+const mes=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)};
+const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/\s+/g,' ').trim();
+const loadR=()=>{try{const r=JSON.parse(localStorage.getItem(RKEY)||'{}');return r.m===mes()&&Array.isArray(r.list)?r.list:[]}catch(e){return []}};
+const saveR=l=>{try{localStorage.setItem(RKEY,JSON.stringify({m:mes(),list:l.slice(0,MAXR)}))}catch(e){}};
+let player='';
+function addPts(p){const l=loadR(),k=norm(player);let r=l.find(x=>norm(x.name)===k);if(!r){r={name:player,pts:0,plays:0};l.push(r)}r.pts+=p;r.plays++;l.sort((a,b)=>b.pts-a.pts);saveR(l);return {l,r,pos:l.indexOf(r)+1}}
+function rankHTML(l,me){
+  if(!l.length)return '<h3>Ranking do mês</h3><p class="empty">Ninguém jogou este mês ainda. Seja o primeiro!</p>';
+  const row=(r,i)=>`<li class="${me&&norm(r.name)===norm(me)?'me':''}"><b>${i+1}º</b><span class="n">${esc(r.name)}</span><span class="t">${r.pts} pts</span><span class="m">${r.plays} ${r.plays===1?'partida':'partidas'}</span></li>`;
+  let h='<h3>Ranking do mês</h3><ol>'+l.slice(0,TOP).map(row).join('')+'</ol>';
+  const i=me?l.findIndex(r=>norm(r.name)===norm(me)):-1;
+  if(i>=TOP)h+='<ol class="eu">'+row(l[i],i)+'</ol>';
+  return h;
+}
+function totHTML(p,R){return `<div class="stat"><small>Pontos nesta partida</small><strong>+${p}</strong></div><div class="stat"><small>Seu total no mês</small><strong>${R.r.pts}</strong></div><div class="stat"><small>Sua posição</small><strong>${R.pos}º</strong></div>`}
+function askName(){
+  nick=player||''; drawNick(); $('attract').hidden=true; $('end').hidden=true; $('named').hidden=false;
+  clearTimeout(idle); idle=setTimeout(home,IDLE_END*2);
+}
+function drawNick(){$('nick').textContent=nick||' ';$('nick').classList.remove('erro')}
+$('kb').innerHTML='QWERTYUIOPASDFGHJKLÇZXCVBNM'.split('').map(k=>`<button data-k="${k}">${k}</button>`).join('')+'<button class="wide" data-k="sp">Espaço</button><button class="wide" data-k="del">Apagar</button><button class="wide" data-k="back">Voltar</button><button class="ok" data-k="ok">Jogar</button>';
+$('kb').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return; const k=b.dataset.k;
+  clearTimeout(idle); idle=setTimeout(home,IDLE_END*2); tone(880,.05,0,'sine',.08);
+  if(k==='del')nick=nick.slice(0,-1);
+  else if(k==='sp'){if(nick&&!nick.endsWith(' ')&&nick.length<14)nick+=' '}
+  else if(k==='back')return home();
+  else if(k==='ok'){const n=nick.replace(/\s+/g,' ').trim(); if(n.length<2){$('nick').classList.add('erro');return} player=n; return start()}
+  else if(nick.length<14)nick+=k;
+  drawNick();
+});
+
+function stop(){playing=false;clearInterval(tick)}
+
+function fim(won){
+  const ms=Math.min(LIMIT,Date.now()-t0);
+  const p=Math.max(0,found*100+(won?Math.round((LIMIT-ms)/1000)*5:0)-misses*10);
+  last={ms,misses,found}; const R=addPts(p);
+  $('endT').innerHTML=won?`Olhar de segurança, ${esc(player)}!<span>Você achou todos os riscos</span>`:`O tempo acabou, ${esc(player)}!<span>Você achou ${found} de ${N}</span>`;
+  $('resE').innerHTML=`<div class="stat"><small>Riscos</small><strong>${found} de ${N}</strong></div><div class="stat"><small>Seu tempo</small><strong>${fmt(ms)}</strong></div><div class="stat"><small>Toques errados</small><strong>${misses}</strong></div>`+totHTML(p,R);
+  const dica=S.risks[Math.floor(Math.random()*N)];
+  $('learn').innerHTML=`<b>Dica Orsegups:</b> ${esc(dica.t)}`;
+  $('rankE').innerHTML=rankHTML(R.l,player);
+  $('end').hidden=false; clearTimeout(idle); idle=setTimeout(home,IDLE_END);
+}
+function win(){stop(); setTimeout(sWin,250); const t=Date.now(); setTimeout(()=>{t0+=Date.now()-t;fim(true)},2200)}
+function timeUp(){
+  stop(); sOver(); draw();
+  scene.querySelectorAll('.risk:not(.found)').forEach(b=>b.classList.add('lost'));
+  const t=Date.now(); setTimeout(()=>{t0+=Date.now()-t;fim(false)},3000);
+}
+
+function home(){
+  clearTimeout(idle); stop(); player='';
+  $('named').hidden=true; $('end').hidden=true;
+  $('rankA').innerHTML=rankHTML(loadR(),null);
+  setup(); draw(); $('attract').hidden=false;
+}
+
+$('hero').innerHTML=SCENES.map(s=>`<img src="img/${s.k}-mini.jpg" alt="Cena: ${esc(s.n)}">`).join('');
+$('play').addEventListener('click',askName);
+$('again').addEventListener('click',()=>player?start():askName());
+$('home').addEventListener('click',home);
+home();
+}
+</script>
