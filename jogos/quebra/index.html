@@ -3,54 +3,57 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
 <script src="../../comum/trava-toque.js"></script>
 <title>Quebra-cabeça Orsegups</title>
-<meta name="claude:search" content="Quebra-cabeça de troca de peças para totem touchscreen vertical: uma ilustração é cortada em doze peças embaralhadas e o jogador toca em duas peças para trocá-las de lugar até remontar a imagem. Peças no lugar certo ficam travadas com contorno verde. Visual azul-marinho e amarelo da marca, com cronômetro, contador de jogadas e ranking do mês.">
+<meta name="claude:search" content="Quebra-cabeça de verdade para totem touchscreen vertical: uma ilustração vira doze peças recortadas com encaixes, espalhadas pela mesa. O jogador arrasta cada peça com o dedo até o tabuleiro, onde ela encaixa sozinha quando chega perto do lugar certo. Visual azul-marinho e amarelo da marca, com cronômetro, contador de peças e ranking do mês.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="../../comum/poppins.css">
 <script src="../../comum/portal-jogo.js" defer></script>
 <style>
 /* VOICE everyday puzzle game on a 50" vertical touch totem
-   IDEA a jigsaw laid on the table: tap two pieces to swap them, pieces lock when right
-   PICTURE the picture itself, cut in 3 x 4 pieces, as large as the screen allows
-   COLOUR navy #0a1a3a ground, brand yellow #f7c600 selection, green #41c06d locked pieces
+   IDEA a real jigsaw on a table: cut pieces with knobs, dragged onto a board that shows a faint ghost of the picture
+   PICTURE the pieces themselves, drawn as SVG with true tabs and blanks, scattered around the board
+   COLOUR navy #0a1a3a table, brand yellow #f7c600 for the board frame and buttons, green flash when a piece fits
    TYPE Poppins 800 + Poppins (brand face)
-   LAYOUT one column: logo and title, stats strip, board; small reference picture toggled by a button */
-:root{color-scheme:dark;--bg:#0a1a3a;--gold:#f7c600;--red:#d7262e;--green:#41c06d;--ink:#fff;--soft:#c9d4ea}
+   LAYOUT header and stats on top, board top-centre of the table, loose pieces below and at the sides */
+:root{color-scheme:dark;--bg:#0a1a3a;--gold:#f7c600;--green:#41c06d;--ink:#fff;--soft:#c9d4ea}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:radial-gradient(ellipse at 50% 0%,#1e398d 0%,var(--bg) 62%);background-color:var(--bg);color:var(--ink);font:16px/1.4 Poppins,"Segoe UI",system-ui,sans-serif;overflow:hidden;user-select:none}
-.app{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.4vh,24px);padding:calc(env(safe-area-inset-top,0px) + clamp(12px,2vh,40px)) max(3vw,16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + clamp(12px,2vh,40px)) max(3vw,16px,env(safe-area-inset-left,0px))}
-.top{width:var(--w);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.app{position:relative;height:100%;display:flex;flex-direction:column;gap:clamp(8px,1.2vh,22px);padding:calc(env(safe-area-inset-top,0px) + clamp(12px,2vh,40px)) max(3vw,16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + clamp(10px,1.4vh,28px)) max(3vw,16px,env(safe-area-inset-left,0px))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .top img{height:clamp(28px,3.8vh,74px);width:auto;display:block}
 h1{margin:0;font-weight:800;font-size:clamp(22px,3vh,56px);line-height:1.05;letter-spacing:-.02em;text-align:right}
 h1 span{color:var(--gold)}
-.strip{width:var(--w);display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:clamp(8px,1.2vh,20px);align-items:stretch}
-.strip div{background:rgba(255,255,255,.07);border:1px solid rgba(247,198,0,.35);border-radius:clamp(10px,1.4vh,22px);padding:clamp(6px,1vh,16px) 8px;text-align:center}
+.strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:clamp(8px,1.2vh,20px)}
+.strip div{background:rgba(255,255,255,.07);border:1px solid rgba(247,198,0,.35);border-radius:clamp(10px,1.4vh,22px);padding:clamp(6px,.9vh,14px) 8px;text-align:center}
 .strip small{display:block;color:var(--soft);font-size:clamp(12px,1.4vh,24px)}
-.strip strong{display:block;font-size:clamp(20px,2.8vh,52px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
-.peekbtn{all:unset;cursor:pointer;border:2px solid var(--gold);color:var(--gold);border-radius:clamp(10px,1.4vh,22px);padding:0 clamp(12px,1.6vh,28px);font-weight:800;font-size:clamp(14px,1.8vh,32px);display:grid;place-items:center;text-align:center;line-height:1.15}
-.board{position:relative;width:var(--w);height:var(--h);display:grid;grid-template-columns:repeat(var(--c),1fr);grid-template-rows:repeat(var(--r),1fr);gap:clamp(3px,.4vh,8px);padding:clamp(3px,.4vh,8px);border-radius:clamp(10px,1.4vh,24px);background:rgba(255,255,255,.08);border:3px solid rgba(247,198,0,.6);box-shadow:0 10px 30px rgba(0,0,0,.45)}
-.pc{all:unset;cursor:pointer;position:relative;border-radius:clamp(4px,.7vh,12px);background-repeat:no-repeat;box-shadow:0 3px 8px rgba(0,0,0,.45);transition:transform .15s,box-shadow .15s,outline-color .2s;outline:3px solid transparent;outline-offset:-3px}
-.pc.sel{transform:scale(.94);outline:clamp(4px,.6vh,9px) solid var(--gold);box-shadow:0 0 0 4px rgba(247,198,0,.35),0 0 30px rgba(247,198,0,.7);z-index:2}
-.pc.ok{cursor:default;outline:3px solid var(--green)}
-.pc.ok::after{content:"✓";position:absolute;right:6%;top:6%;width:clamp(20px,2.4vh,44px);aspect-ratio:1;border-radius:50%;background:var(--green);color:#fff;font-weight:800;font-size:clamp(12px,1.4vh,26px);display:grid;place-items:center;opacity:.9}
-.pc.swap{animation:swap .25s ease}
-@keyframes swap{50%{transform:scale(.9)}}
-.board.done .pc{outline-color:transparent;box-shadow:none;border-radius:0}
-.board.done .pc::after{display:none}
-.board.done{gap:0}
-.ref{position:absolute;inset:0;z-index:4;background:center/cover no-repeat;border-radius:inherit;opacity:0;pointer-events:none;transition:opacity .25s}
+.strip strong{display:block;font-size:clamp(20px,2.6vh,48px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.peekbtn{all:unset;cursor:pointer;border:2px solid var(--gold);color:var(--gold);border-radius:clamp(10px,1.4vh,22px);padding:0 clamp(16px,2.2vh,40px);font-weight:800;font-size:clamp(14px,1.8vh,32px);display:grid;place-items:center;text-align:center;line-height:1.15}
+.mesa{position:relative;flex:1;border-radius:clamp(12px,1.6vh,28px);background:rgba(255,255,255,.035);overflow:hidden}
+.board{position:absolute;border-radius:6px;outline:clamp(3px,.4vh,6px) solid var(--gold);outline-offset:clamp(3px,.4vh,6px);background:#0d2150;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.ghost{position:absolute;inset:0;background:center/cover no-repeat;opacity:.16;border-radius:inherit}
+.ref{position:absolute;inset:0;background:center/cover no-repeat;border-radius:inherit;opacity:0;transition:opacity .3s;pointer-events:none;z-index:900}
 .ref.on{opacity:1}
+.pz{position:absolute;left:0;top:0;pointer-events:none;will-change:transform;filter:drop-shadow(0 4px 5px rgba(0,0,0,.55))}
+.pz svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
+.pz .hit{pointer-events:fill;cursor:grab}
+.pz.drag{filter:drop-shadow(0 16px 18px rgba(0,0,0,.6));transition:none}
+.pz.drag svg{transform:scale(1.06)}
+.pz.ok{filter:none;transition:transform .18s ease-out}
+.pz.ok .hit{pointer-events:none}
+.pz.ok .edge{stroke:rgba(255,255,255,.18)}
+.pz.flash .edge{stroke:var(--green);stroke-width:4}
+.board.done~.pz .edge{stroke:transparent;transition:stroke .6s}
 .btn{all:unset;cursor:pointer;background:var(--gold);color:#0a1a3a;font-weight:800;border-radius:999px;padding:clamp(12px,1.8vh,30px) clamp(26px,4vh,70px);font-size:clamp(17px,2.4vh,42px);text-align:center;box-shadow:0 6px 0 #b48f00}
 .btn:active{transform:translateY(4px);box-shadow:0 2px 0 #b48f00}
-.btn.ghost{background:transparent;color:var(--ink);box-shadow:none;border:2px solid rgba(255,255,255,.4)}
-.layer{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,2.2vh,40px);padding:calc(env(safe-area-inset-top,0px) + 24px) max(5vw,16px) calc(env(safe-area-inset-bottom,0px) + 24px);background:rgba(8,20,46,.94);text-align:center}
+.btn.ghostb{background:transparent;color:var(--ink);box-shadow:none;border:2px solid rgba(255,255,255,.4)}
+.layer{position:absolute;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,2.2vh,40px);padding:calc(env(safe-area-inset-top,0px) + 24px) max(5vw,16px) calc(env(safe-area-inset-bottom,0px) + 24px);background:rgba(8,20,46,.94);text-align:center}
 .layer h2{margin:0;font-weight:800;font-size:clamp(30px,5vh,96px);line-height:1.05;letter-spacing:-.02em}
 .layer h2 span{color:var(--gold);display:block;font-size:.55em;margin-top:.3em}
 .layer p{margin:0;color:var(--soft);font-size:clamp(16px,2vh,36px);max-width:26em}
-.hero{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(3px,.4vh,6px);height:clamp(170px,26vh,500px);aspect-ratio:9/16;padding:clamp(3px,.4vh,6px);background:rgba(255,255,255,.1);border:3px solid var(--gold);border-radius:clamp(10px,1.4vh,22px);box-shadow:0 12px 30px rgba(0,0,0,.5);rotate:-3deg}
-.hero i{border-radius:4px;background-repeat:no-repeat;background-size:300% 400%}
-.hero i:nth-child(5){translate:14% -10%;rotate:8deg;box-shadow:0 8px 16px rgba(0,0,0,.5);outline:3px solid var(--gold)}
+.hero{position:relative;width:clamp(200px,30vh,560px);aspect-ratio:3/4}
+.hero .pz{filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+.hero .pz.up{filter:drop-shadow(0 14px 14px rgba(0,0,0,.6))}
 .tap{animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.05)}}
 .rank{width:min(100%,clamp(300px,52vh,760px));background:rgba(255,255,255,.06);border:1px solid rgba(247,198,0,.3);border-radius:clamp(12px,1.6vh,26px);padding:clamp(12px,1.6vh,28px)}
@@ -65,7 +68,7 @@ h1 span{color:var(--gold)}
 .rank li.me{background:rgba(247,198,0,.18);border-radius:10px}
 .rank ol.eu{margin-top:.3em;border-top:2px dashed rgba(247,198,0,.5);padding-top:.3em}
 .rank .empty{color:var(--soft);font-size:clamp(14px,1.7vh,28px)}
-.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.6vh,28px);width:min(100%,clamp(300px,44vh,640px))}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.6vh,28px);width:min(100%,clamp(320px,60vh,900px))}
 .stat{background:rgba(255,255,255,.07);border:1px solid rgba(247,198,0,.35);border-radius:clamp(10px,1.4vh,22px);padding:clamp(8px,1.2vh,20px) 10px;text-align:center}
 .stat small{display:block;color:var(--soft);font-size:clamp(13px,1.4vh,24px)}
 .stat strong{display:block;font-size:clamp(22px,3.2vh,58px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
@@ -78,23 +81,24 @@ h1 span{color:var(--gold)}
 .kb .wide{grid-column:span 3;background:#2c4a9e}
 .kb .ok{grid-column:span 4;background:var(--gold);color:#0a1a3a}
 .row{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
-@media (prefers-reduced-motion:reduce){.tap,.pc.swap{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.tap{animation:none!important}}
 </style>
 
 <div class="app" id="app">
   <header class="top"><img src="img/logo-horizontal.png" alt="Orsegups"><h1>Quebra-<span>cabeça</span></h1></header>
   <section class="strip">
     <div><small>Tempo</small><strong id="time">0:00</strong></div>
-    <div><small>Jogadas</small><strong id="moves">0</strong></div>
-    <div><small>No lugar</small><strong id="okc">0 de 12</strong></div>
+    <div><small>Peças encaixadas</small><strong id="okc">0 de 12</strong></div>
     <button class="peekbtn" id="peek">Ver<br>imagem</button>
   </section>
-  <main class="board" id="board" aria-label="Peças do quebra-cabeça"></main>
+  <main class="mesa" id="mesa" aria-label="Mesa do quebra-cabeça">
+    <div class="board" id="board"><div class="ghost" id="ghost"></div><div class="ref" id="ref"></div></div>
+  </main>
 
   <section class="layer" id="attract">
     <div class="hero" id="hero" aria-hidden="true"></div>
     <h2>Quebra-cabeça<span>Monte a imagem da Orsegups</span></h2>
-    <p>A imagem foi cortada em 12 peças embaralhadas. Toque em duas peças para trocar de lugar. Peça no lugar certo trava sozinha. Quanto mais rápido e com menos jogadas, mais pontos.</p>
+    <p>As 12 peças estão espalhadas pela mesa. Arraste cada uma com o dedo até o lugar certo no quadro: quando chegar perto, ela encaixa sozinha. Quanto mais rápido, mais pontos.</p>
     <button class="btn tap" id="play">Toque para jogar</button>
     <div class="rank" id="rankA"></div>
   </section>
@@ -110,68 +114,130 @@ h1 span{color:var(--gold)}
     <h2 id="endT"></h2>
     <div class="res" id="resE"></div>
     <div class="rank" id="rankE"></div>
-    <div class="row"><button class="btn" id="again">Jogar de novo</button><button class="btn ghost" id="home">Sair</button></div>
+    <div class="row"><button class="btn" id="again">Jogar de novo</button><button class="btn ghostb" id="home">Sair</button></div>
   </section>
 </div>
 
 <script>
 {
-// Imagens do quebra-cabeça (verticais 1080 x 1920). Para trocar ou incluir fotos, basta colocar o arquivo em img/ e adicionar aqui.
+// Imagens do quebra-cabeça (verticais 1080 x 1920; o jogo usa o miolo 3:4 de cada uma).
+// Para trocar ou incluir fotos, basta colocar o arquivo em img/ e adicionar aqui.
 const IMAGENS=[
   {f:'casa.jpg',n:'Casa protegida'},
   {f:'escritorio.jpg',n:'Escritório'},
   {f:'condominio.jpg',n:'Condomínio'},
   {f:'oficina.jpg',n:'Oficina do Noel'}
 ];
-const C=3, R=4, N=C*R, IMG_AR=1080/1920, IDLE_END=30000, IDLE_PLAY=60000, TOP=5, KEY='quebra-cabeca-orsegups';
+const C=3, R=4, N=C*R, M=30, SNAP=.32, IDLE_END=30000, IDLE_PLAY=90000, TOP=5, KEY='quebra-cabeca-orsegups';
 const $=id=>document.getElementById(id);
-const app=$('app'), board=$('board');
-let img=IMAGENS[0], order=[], sel=null, moves=0, t0=0, tick=null, idle=null, playing=false, nick='', player='', lastImg=-1;
+const app=$('app'), mesa=$('mesa'), board=$('board');
+let img=IMAGENS[0], pcs=[], cell=100, bx=0, by=0, t0=0, tick=null, idle=null, playing=false, nick='', player='', lastImg=-1, zTop=10, drag=null;
 
 const fmt=ms=>{const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-function size(){
-  const cs=getComputedStyle(app), r=app.getBoundingClientRect();
-  const W=r.width-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
-  const H=r.height-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
-  const gap=parseFloat(cs.rowGap||cs.gap);
-  const fixed=document.querySelector('.top').offsetHeight+document.querySelector('.strip').offsetHeight+gap*2;
-  let w=Math.min(W,1300), h=w/IMG_AR;
-  if(h>H-fixed){h=H-fixed;w=h*IMG_AR}
-  app.style.setProperty('--w',w+'px'); app.style.setProperty('--h',h+'px');
+// ===== Formato das peças (encaixes de verdade) =====
+// Lado de 100 unidades; o encaixe sai 25 unidades para fora (ou para dentro).
+const TAB=[[38,0],[42,0,43,4,41,8],[37,16,42,25,50,25],[58,25,63,16,59,8],[57,4,58,0,62,0]];
+function edge(x0,y0,ax,ay,ox,oy,d){
+  const P=(u,v)=>`${(x0+ax*u+ox*v*d).toFixed(2)},${(y0+ay*u+oy*v*d).toFixed(2)}`;
+  if(!d) return `L${P(100,0)}`;
+  return `L${P(38,0)}`+TAB.slice(1).map(s=>`C${P(s[0],s[1])} ${P(s[2],s[3])} ${P(s[4],s[5])}`).join('')+`L${P(100,0)}`;
 }
-const sizeObs=new ResizeObserver(size); sizeObs.observe(app);
-board.style.setProperty('--c',C); board.style.setProperty('--r',R);
+function cuts(){
+  const f=()=>Math.random()<.5?1:-1;
+  return {h:[...Array(R+1)].map((_,r)=>[...Array(C)].map(()=>r>0&&r<R?f():0)), v:[...Array(R)].map(()=>[...Array(C+1)].map((_,c)=>c>0&&c<C?f():0))};
+}
+function shape(c,r,k){
+  return 'M0,0'+edge(0,0,1,0,0,-1,-k.h[r][c])+edge(100,0,0,1,1,0,k.v[r][c+1])+edge(100,100,-1,0,0,1,k.h[r+1][c])+edge(0,100,0,-1,-1,0,-k.v[r][c])+'Z';
+}
+let uid=0;
+function pieceSVG(c,r,k,file){
+  const id='p'+(uid++), d=shape(c,r,k);
+  return `<svg viewBox="${-M} ${-M} ${100+2*M} ${100+2*M}"><defs><clipPath id="${id}"><path d="${d}"/></clipPath></defs>`+
+    `<image href="img/${file}" x="${-c*100}" y="${-r*100}" width="${C*100}" height="${R*100}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id})"/>`+
+    `<path class="edge" d="${d}" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="1.6"/>`+
+    `<path class="hit" d="${d}" fill="transparent"/></svg>`;
+}
+
+// ===== Mesa: quadro e posição das peças (em unidades de peça, a partir do canto do quadro) =====
+function layout(){
+  const W=mesa.clientWidth, H=mesa.clientHeight;
+  const bw=Math.min(W*.5,H*.5*.75);
+  cell=bw/C; bx=(W-bw)/2; by=Math.max(cell*.45,H*.03);
+  Object.assign(board.style,{left:bx+'px',top:by+'px',width:bw+'px',height:cell*R+'px'});
+  pcs.forEach(place);
+}
+function place(p){
+  const s=cell*(1+2*M/100);
+  p.el.style.width=p.el.style.height=s+'px';
+  p.el.style.transform=`translate(${bx+(p.x-M/100)*cell}px,${by+(p.y-M/100)*cell}px)`;
+}
+function clampPos(p){
+  const W=mesa.clientWidth/cell, H=mesa.clientHeight/cell, ox=bx/cell, oy=by/cell;
+  p.x=Math.min(Math.max(p.x,-ox),W-ox-1); p.y=Math.min(Math.max(p.y,-oy),H-oy-1);
+}
+// espalha as peças em volta do quadro (laterais e parte de baixo), sem cobrir o quadro e sem empilhar
+function scatter(){
+  const W=mesa.clientWidth/cell, H=mesa.clientHeight/cell, ox=bx/cell, oy=by/cell, p=1.22;
+  const slots=[], spread=(a,b,n)=>[...Array(n)].map((_,i)=>a+(b-a-n)/(n+1)*(i+1)+i);
+  const side=ox-.15, below=H-(oy+R+.15);
+  if(side>=1.05){
+    const n=Math.floor((oy+R)/p);
+    spread(0,oy+R,n).forEach(y=>{slots.push({x:-ox+(side-1)/2+.05,y:y-oy});slots.push({x:C+.15+(side-1)/2,y:y-oy})});
+  }
+  const cols=Math.floor((W-.2)/p), rows=Math.floor(below/p);
+  spread(0,below,rows).forEach(y=>spread(0,W,cols).forEach(x=>slots.push({x:x-ox,y:R+.15+y})));
+  slots.sort(()=>Math.random()-.5);
+  pcs.forEach((q,i)=>{
+    const s=slots[i]||{x:-ox+Math.random()*(W-1),y:R+.15+Math.random()*Math.max(0,below-1)};
+    q.x=s.x+(Math.random()-.5)*.12; q.y=s.y+(Math.random()-.5)*.12; clampPos(q); place(q);
+  });
+}
 
 let ac=null;
 function tone(f,d=.18,delay=0,type='triangle',v=.16){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
-const sPick=()=>tone(660,.08,0,'sine',.1);
-const sSwap=()=>tone(440,.1,0,'sine',.1);
-const sLock=()=>{tone(1047,.2);tone(1319,.25,.07)};
+const sPick=()=>tone(520,.06,0,'sine',.08);
+const sLock=()=>{tone(784,.12,0,'square',.07);tone(1175,.2,.06)};
 const sWin=()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.25,i*.16));
-
-// embaralha sem deixar nenhuma peça no lugar certo no início
-function shuffle(){
-  let a; do{ a=[...Array(N).keys()]; for(let i=N-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} }while(a.some((p,i)=>p===i));
-  return a;
-}
-const posBg=p=>{const x=p%C,y=Math.floor(p/C);return `${x/(C-1)*100}% ${y/(R-1)*100}%`};
-
-function render(){
-  board.innerHTML=order.map((p,i)=>`<button class="pc${p===i?' ok':''}" data-i="${i}" aria-label="Peça ${i+1}" style="background-image:url(img/${img.f});background-size:${C*100}% ${R*100}%;background-position:${posBg(p)}"></button>`).join('')+`<div class="ref" id="ref" style="background-image:url(img/${img.f})"></div>`;
-  draw();
-}
-function draw(){
-  $('moves').textContent=moves;
-  $('okc').textContent=order.filter((p,i)=>p===i).length+' de '+N;
-  $('time').textContent=fmt(playing?Date.now()-t0:0);
-}
 
 function setup(){
   let i; do{ i=Math.floor(Math.random()*IMAGENS.length) }while(IMAGENS.length>1&&i===lastImg); lastImg=i; img=IMAGENS[i];
-  order=shuffle(); sel=null; moves=0; board.classList.remove('done'); render();
+  pcs.forEach(p=>p.el.remove()); pcs=[]; board.classList.remove('done'); zTop=10;
+  $('ghost').style.backgroundImage=$('ref').style.backgroundImage=`url(img/${img.f})`;
+  const k=cuts();
+  for(let r=0;r<R;r++)for(let c=0;c<C;c++){
+    const el=document.createElement('div'); el.className='pz'; el.innerHTML=pieceSVG(c,r,k,img.f);
+    const p={c,r,x:0,y:0,ok:false,el}; el.style.zIndex=zTop++; mesa.appendChild(el); pcs.push(p);
+    el.querySelector('.hit').addEventListener('pointerdown',e=>grab(e,p));
+  }
+  layout(); scatter(); draw();
 }
+const okN=()=>pcs.filter(p=>p.ok).length;
+function draw(){ $('okc').textContent=okN()+' de '+N; $('time').textContent=fmt(playing?Date.now()-t0:0) }
+
+// ===== Arrastar com um dedo só =====
+function grab(e,p){
+  if(!playing||p.ok||drag)return; e.preventDefault(); bump();
+  const r=mesa.getBoundingClientRect();
+  drag={p,id:e.pointerId,dx:(e.clientX-r.left-bx)/cell-p.x,dy:(e.clientY-r.top-by)/cell-p.y};
+  p.el.style.zIndex=zTop++; p.el.classList.add('drag'); sPick();
+}
+addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const r=mesa.getBoundingClientRect(), p=drag.p;
+  p.x=(e.clientX-r.left-bx)/cell-drag.dx; p.y=(e.clientY-r.top-by)/cell-drag.dy; clampPos(p); place(p);
+});
+function drop(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  const p=drag.p; drag=null; p.el.classList.remove('drag'); bump();
+  if(Math.hypot(p.x-p.c,p.y-p.r)<SNAP){
+    p.x=p.c; p.y=p.r; p.ok=true; p.el.classList.add('ok','flash'); p.el.style.zIndex=2; place(p); sLock();
+    setTimeout(()=>p.el.classList.remove('flash'),500);
+    draw(); if(okN()===N) win();
+  }
+}
+addEventListener('pointerup',drop); addEventListener('pointercancel',drop);
 
 function start(){
   [$('attract'),$('end'),$('named')].forEach(l=>l.hidden=true);
@@ -179,25 +245,10 @@ function start(){
 }
 function bump(){clearTimeout(idle);idle=setTimeout(home,IDLE_PLAY)}
 
-board.addEventListener('click',e=>{
-  if(!playing)return; const b=e.target.closest('.pc'); if(!b||b.classList.contains('ok'))return; bump();
-  const i=+b.dataset.i;
-  if(sel===null){ sel=i; b.classList.add('sel'); sPick(); return }
-  if(sel===i){ b.classList.remove('sel'); sel=null; return }
-  const a=sel; sel=null; moves++;
-  [order[a],order[i]]=[order[i],order[a]];
-  const was=order.filter((p,k)=>p===k).length;
-  render();
-  [a,i].forEach(k=>board.querySelector(`[data-i="${k}"]`).classList.add('swap'));
-  if(order[a]===a||order[i]===i) sLock(); else sSwap();
-  if(order.every((p,k)=>p===k)) win();
-});
+const showRef=on=>$('ref').classList.toggle('on',on);
+$('peek').addEventListener('click',()=>{ showRef(true); setTimeout(()=>showRef(false),1800) });
 
-const peek=$('peek');
-const showRef=on=>{const r=$('ref'); if(r) r.classList.toggle('on',on)};
-peek.addEventListener('pointerdown',()=>showRef(true));
-['pointerup','pointerleave','pointercancel'].forEach(t=>peek.addEventListener(t,()=>showRef(false)));
-peek.addEventListener('click',()=>{ showRef(true); setTimeout(()=>showRef(false),1500) });
+const ro=new ResizeObserver(()=>layout()); ro.observe(mesa);
 
 // ===== Ranking do mês por jogador (nome antes de jogar, pontos somados) =====
 const RKEY=KEY+'-mes', MAXR=400;
@@ -233,26 +284,35 @@ $('kb').addEventListener('click',e=>{
 
 function win(){
   playing=false; clearInterval(tick); clearTimeout(idle); const ms=Date.now()-t0;
-  board.classList.add('done'); sWin(); draw(); $('time').textContent=fmt(ms);
-  const p=Math.max(100,1500-Math.round(ms/1000)*8-Math.max(0,moves-N)*15);
+  board.classList.add('done'); sWin(); $('time').textContent=fmt(ms);
+  const p=Math.max(100,1500-Math.round(ms/1000)*6);
   const R=addPts(p);
   setTimeout(()=>{
     $('endT').innerHTML=`Montou, ${esc(player)}!<span>${esc(img.n)}</span>`;
-    $('resE').innerHTML=`<div class="stat"><small>Seu tempo</small><strong>${fmt(ms)}</strong></div><div class="stat"><small>Jogadas</small><strong>${moves}</strong></div><div class="stat"><small>Pontos nesta partida</small><strong>+${p}</strong></div><div class="stat"><small>Seu total no mês</small><strong>${R.r.pts}</strong></div>`;
+    $('resE').innerHTML=`<div class="stat"><small>Seu tempo</small><strong>${fmt(ms)}</strong></div><div class="stat"><small>Pontos nesta partida</small><strong>+${p}</strong></div><div class="stat"><small>Seu total no mês</small><strong>${R.r.pts}</strong></div>`;
     $('rankE').innerHTML=rankHTML(R.l,player);
     $('end').hidden=false; idle=setTimeout(home,IDLE_END);
-  },1800);
+  },2000);
 }
 
 function home(){
-  clearTimeout(idle); clearInterval(tick); playing=false; player='';
+  clearTimeout(idle); clearInterval(tick); playing=false; player=''; drag=null;
   $('named').hidden=true; $('end').hidden=true;
   $('rankA').innerHTML=rankHTML(loadR(),null);
   setup(); $('attract').hidden=false;
 }
 
-const h=IMAGENS[0].f;
-$('hero').innerHTML=[...Array(N).keys()].map(p=>`<i style="background-image:url(img/${h});background-position:${posBg(p)}"></i>`).join('');
+// Capa: o quebra-cabeça montado com uma peça levantada
+{
+  const k=cuts(), hero=$('hero'), f=IMAGENS[0].f, s=100*(1+2*M/100)/C;
+  let h='';
+  for(let r=0;r<R;r++)for(let c=0;c<C;c++){
+    const up=c===2&&r===1;
+    const tx=(c-M/100)*100/C+(up?14:0), ty=(r-M/100)*100/R+(up?-6:0);
+    h+=`<div class="pz${up?' up':''}" style="width:${s}%;height:${s*C/R}%;left:${tx}%;top:${ty}%;${up?'rotate:9deg;z-index:5':''}">${pieceSVG(c,r,k,f)}</div>`;
+  }
+  hero.innerHTML=h;
+}
 $('play').addEventListener('click',askName);
 $('again').addEventListener('click',()=>player?start():askName());
 $('home').addEventListener('click',home);
