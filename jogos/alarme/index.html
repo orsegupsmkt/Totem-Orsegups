@@ -2,8 +2,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
 <script src="../../comum/trava-toque.js"></script>
-<title>Senha do teclado</title>
-<meta name="claude:search" content="Jogo de memória de sequência para totem touchscreen vertical, no estilo Genius: um teclado de alarme acende uma senha numérica tecla por tecla e o jogador repete na mesma ordem; a cada rodada a senha ganha um dígito. Visual de painel de alarme com visor verde, teclas grandes e a marca em azul-marinho e amarelo, com ranking do mês.">
+<title>Arme o alarme</title>
+<meta name="claude:search" content="Arme o alarme: jogo de memória de sequência para totem touchscreen vertical, no estilo Genius: um teclado de alarme acende uma senha numérica tecla por tecla e o jogador repete na mesma ordem; a cada rodada a senha ganha um dígito. Visual de painel de alarme com visor verde, teclas grandes e a marca em azul-marinho e amarelo, com ranking do mês.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="../../comum/poppins.css">
 <script src="../../comum/portal-jogo.js" defer></script>
@@ -95,7 +95,7 @@ h1 span{color:var(--gold)}
 </style>
 
 <div class="app" id="app">
-  <header class="top"><img src="img/logo-horizontal.png" alt="Orsegups"><h1>Senha do <span>teclado</span></h1></header>
+  <header class="top"><img src="img/logo-horizontal.png" alt="Orsegups"><h1>Arme o <span>alarme</span></h1></header>
   <section class="strip">
     <div><small>Senha</small><strong id="lvl">3 dígitos</strong></div>
     <div><small>Pontos</small><strong id="pts">0</strong></div>
@@ -109,7 +109,7 @@ h1 span{color:var(--gold)}
 
   <section class="layer" id="attract">
     <div class="mini" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <h2>Senha do teclado<span>Arme o sistema</span></h2>
+    <h2>Arme o alarme<span>Memorize a senha e repita no teclado</span></h2>
     <p>O painel de alarme mostra uma senha, tecla por tecla. Repita na mesma ordem. A cada acerto a senha ganha um dígito. Até onde vai a sua memória?</p>
     <button class="btn tap" id="play">Toque para jogar</button>
     <div class="rank" id="rankA"></div>
@@ -136,7 +136,7 @@ h1 span{color:var(--gold)}
 const KEYS=[['1',''],['2','ABC'],['3','DEF'],['4','GHI'],['5','JKL'],['6','MNO'],['7','PQRS'],['8','TUV'],['9','WXYZ'],['✱',''],['0',''],['#','']];
 const PLAY=['1','2','3','4','5','6','7','8','9','0'];
 const FREQ={'1':523,'2':587,'3':659,'4':698,'5':784,'6':880,'7':988,'8':1047,'9':1175,'0':440};
-const START=3, INPUT_LIMIT=7000, IDLE_END=30000, TOP=5, KEY='senha-do-teclado-orsegups';
+const START=3, INPUT_LIMIT=7000, IDLE_END=30000, TOP=5, KEY='arme-o-alarme-orsegups';
 const DICAS=['Nunca anote a senha do alarme perto do teclado.','Troque a senha do alarme sempre que alguém deixar de ter acesso ao imóvel.','Evite senhas óbvias como 1234 ou a data de aniversário.','Cada usuário do alarme deve ter a própria senha: assim a Central sabe quem armou e desarmou.','Se alguém obrigar você a desarmar, use a senha de coação: a Central da Orsegups recebe o alerta em silêncio.','Ao sair, confira no visor se o sistema ficou realmente armado.'];
 const $=id=>document.getElementById(id);
 const pad=$('pad'), keysEl=$('keys');
