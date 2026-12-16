@@ -1,0 +1,261 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
+<script src="../../comum/trava-toque.js"></script>
+<title>Quebra-cabeça Orsegups</title>
+<meta name="claude:search" content="Quebra-cabeça de troca de peças para totem touchscreen vertical: uma ilustração é cortada em doze peças embaralhadas e o jogador toca em duas peças para trocá-las de lugar até remontar a imagem. Peças no lugar certo ficam travadas com contorno verde. Visual azul-marinho e amarelo da marca, com cronômetro, contador de jogadas e ranking do mês.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="../../comum/poppins.css">
+<script src="../../comum/portal-jogo.js" defer></script>
+<style>
+/* VOICE everyday puzzle game on a 50" vertical touch totem
+   IDEA a jigsaw laid on the table: tap two pieces to swap them, pieces lock when right
+   PICTURE the picture itself, cut in 3 x 4 pieces, as large as the screen allows
+   COLOUR navy #0a1a3a ground, brand yellow #f7c600 selection, green #41c06d locked pieces
+   TYPE Poppins 800 + Poppins (brand face)
+   LAYOUT one column: logo and title, stats strip, board; small reference picture toggled by a button */
+:root{color-scheme:dark;--bg:#0a1a3a;--gold:#f7c600;--red:#d7262e;--green:#41c06d;--ink:#fff;--soft:#c9d4ea}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse at 50% 0%,#1e398d 0%,var(--bg) 62%);background-color:var(--bg);color:var(--ink);font:16px/1.4 Poppins,"Segoe UI",system-ui,sans-serif;overflow:hidden;user-select:none}
+.app{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.4vh,24px);padding:calc(env(safe-area-inset-top,0px) + clamp(12px,2vh,40px)) max(3vw,16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + clamp(12px,2vh,40px)) max(3vw,16px,env(safe-area-inset-left,0px))}
+.top{width:var(--w);display:flex;align-items:center;justify-content:space-between;gap:16px}
+.top img{height:clamp(28px,3.8vh,74px);width:auto;display:block}
+h1{margin:0;font-weight:800;font-size:clamp(22px,3vh,56px);line-height:1.05;letter-spacing:-.02em;text-align:right}
+h1 span{color:var(--gold)}
+.strip{width:var(--w);display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:clamp(8px,1.2vh,20px);align-items:stretch}
+.strip div{background:rgba(255,255,255,.07);border:1px solid rgba(247,198,0,.35);border-radius:clamp(10px,1.4vh,22px);padding:clamp(6px,1vh,16px) 8px;text-align:center}
+.strip small{display:block;color:var(--soft);font-size:clamp(12px,1.4vh,24px)}
+.strip strong{display:block;font-size:clamp(20px,2.8vh,52px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.peekbtn{all:unset;cursor:pointer;border:2px solid var(--gold);color:var(--gold);border-radius:clamp(10px,1.4vh,22px);padding:0 clamp(12px,1.6vh,28px);font-weight:800;font-size:clamp(14px,1.8vh,32px);display:grid;place-items:center;text-align:center;line-height:1.15}
+.board{position:relative;width:var(--w);height:var(--h);display:grid;grid-template-columns:repeat(var(--c),1fr);grid-template-rows:repeat(var(--r),1fr);gap:clamp(3px,.4vh,8px);padding:clamp(3px,.4vh,8px);border-radius:clamp(10px,1.4vh,24px);background:rgba(255,255,255,.08);border:3px solid rgba(247,198,0,.6);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.pc{all:unset;cursor:pointer;position:relative;border-radius:clamp(4px,.7vh,12px);background-repeat:no-repeat;box-shadow:0 3px 8px rgba(0,0,0,.45);transition:transform .15s,box-shadow .15s,outline-color .2s;outline:3px solid transparent;outline-offset:-3px}
+.pc.sel{transform:scale(.94);outline:clamp(4px,.6vh,9px) solid var(--gold);box-shadow:0 0 0 4px rgba(247,198,0,.35),0 0 30px rgba(247,198,0,.7);z-index:2}
+.pc.ok{cursor:default;outline:3px solid var(--green)}
+.pc.ok::after{content:"✓";position:absolute;right:6%;top:6%;width:clamp(20px,2.4vh,44px);aspect-ratio:1;border-radius:50%;background:var(--green);color:#fff;font-weight:800;font-size:clamp(12px,1.4vh,26px);display:grid;place-items:center;opacity:.9}
+.pc.swap{animation:swap .25s ease}
+@keyframes swap{50%{transform:scale(.9)}}
+.board.done .pc{outline-color:transparent;box-shadow:none;border-radius:0}
+.board.done .pc::after{display:none}
+.board.done{gap:0}
+.ref{position:absolute;inset:0;z-index:4;background:center/cover no-repeat;border-radius:inherit;opacity:0;pointer-events:none;transition:opacity .25s}
+.ref.on{opacity:1}
+.btn{all:unset;cursor:pointer;background:var(--gold);color:#0a1a3a;font-weight:800;border-radius:999px;padding:clamp(12px,1.8vh,30px) clamp(26px,4vh,70px);font-size:clamp(17px,2.4vh,42px);text-align:center;box-shadow:0 6px 0 #b48f00}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #b48f00}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:none;border:2px solid rgba(255,255,255,.4)}
+.layer{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,2.2vh,40px);padding:calc(env(safe-area-inset-top,0px) + 24px) max(5vw,16px) calc(env(safe-area-inset-bottom,0px) + 24px);background:rgba(8,20,46,.94);text-align:center}
+.layer h2{margin:0;font-weight:800;font-size:clamp(30px,5vh,96px);line-height:1.05;letter-spacing:-.02em}
+.layer h2 span{color:var(--gold);display:block;font-size:.55em;margin-top:.3em}
+.layer p{margin:0;color:var(--soft);font-size:clamp(16px,2vh,36px);max-width:26em}
+.hero{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(3px,.4vh,6px);height:clamp(170px,26vh,500px);aspect-ratio:9/16;padding:clamp(3px,.4vh,6px);background:rgba(255,255,255,.1);border:3px solid var(--gold);border-radius:clamp(10px,1.4vh,22px);box-shadow:0 12px 30px rgba(0,0,0,.5);rotate:-3deg}
+.hero i{border-radius:4px;background-repeat:no-repeat;background-size:300% 400%}
+.hero i:nth-child(5){translate:14% -10%;rotate:8deg;box-shadow:0 8px 16px rgba(0,0,0,.5);outline:3px solid var(--gold)}
+.tap{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.05)}}
+.rank{width:min(100%,clamp(300px,52vh,760px));background:rgba(255,255,255,.06);border:1px solid rgba(247,198,0,.3);border-radius:clamp(12px,1.6vh,26px);padding:clamp(12px,1.6vh,28px)}
+.rank h3{margin:0 0 8px;font-size:clamp(16px,2vh,34px);color:var(--gold);font-weight:800}
+.rank ol{list-style:none;margin:0;padding:0}
+.rank li{display:grid;grid-template-columns:2em minmax(0,1fr) auto auto;gap:12px;align-items:baseline;padding:clamp(5px,.8vh,14px) 4px;border-top:1px solid rgba(255,255,255,.1);font-size:clamp(15px,1.9vh,32px);text-align:left}
+.rank li:first-child{border-top:0}
+.rank li b{color:var(--gold)}
+.rank li .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.rank li .t{font-variant-numeric:tabular-nums;font-weight:800;white-space:nowrap}
+.rank li .m{color:var(--soft);font-size:.8em;white-space:nowrap}
+.rank li.me{background:rgba(247,198,0,.18);border-radius:10px}
+.rank ol.eu{margin-top:.3em;border-top:2px dashed rgba(247,198,0,.5);padding-top:.3em}
+.rank .empty{color:var(--soft);font-size:clamp(14px,1.7vh,28px)}
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.6vh,28px);width:min(100%,clamp(300px,44vh,640px))}
+.stat{background:rgba(255,255,255,.07);border:1px solid rgba(247,198,0,.35);border-radius:clamp(10px,1.4vh,22px);padding:clamp(8px,1.2vh,20px) 10px;text-align:center}
+.stat small{display:block;color:var(--soft);font-size:clamp(13px,1.4vh,24px)}
+.stat strong{display:block;font-size:clamp(22px,3.2vh,58px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.name{min-width:min(100%,9em);font-size:clamp(28px,4.4vh,80px);font-weight:800;letter-spacing:.08em;border-bottom:4px solid var(--gold);min-height:1.3em;padding:0 .3em}
+.name.erro{border-color:#e5484d;animation:shake .3s}
+@keyframes shake{25%{translate:-8px}75%{translate:8px}}
+.kb{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:clamp(4px,.7vh,12px);width:min(100%,clamp(320px,62vh,980px))}
+.kb button{all:unset;cursor:pointer;text-align:center;background:#1e398d;border-radius:clamp(6px,.9vh,14px);padding:clamp(10px,1.6vh,28px) 0;font-weight:800;font-size:clamp(16px,2.2vh,38px);box-shadow:0 4px 0 #0a1a3a}
+.kb button:active{transform:translateY(3px);box-shadow:none}
+.kb .wide{grid-column:span 3;background:#2c4a9e}
+.kb .ok{grid-column:span 4;background:var(--gold);color:#0a1a3a}
+.row{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+@media (prefers-reduced-motion:reduce){.tap,.pc.swap{animation:none!important}}
+</style>
+
+<div class="app" id="app">
+  <header class="top"><img src="img/logo-horizontal.png" alt="Orsegups"><h1>Quebra-<span>cabeça</span></h1></header>
+  <section class="strip">
+    <div><small>Tempo</small><strong id="time">0:00</strong></div>
+    <div><small>Jogadas</small><strong id="moves">0</strong></div>
+    <div><small>No lugar</small><strong id="okc">0 de 12</strong></div>
+    <button class="peekbtn" id="peek">Ver<br>imagem</button>
+  </section>
+  <main class="board" id="board" aria-label="Peças do quebra-cabeça"></main>
+
+  <section class="layer" id="attract">
+    <div class="hero" id="hero" aria-hidden="true"></div>
+    <h2>Quebra-cabeça<span>Monte a imagem da Orsegups</span></h2>
+    <p>A imagem foi cortada em 12 peças embaralhadas. Toque em duas peças para trocar de lugar. Peça no lugar certo trava sozinha. Quanto mais rápido e com menos jogadas, mais pontos.</p>
+    <button class="btn tap" id="play">Toque para jogar</button>
+    <div class="rank" id="rankA"></div>
+  </section>
+
+  <section class="layer" id="named" hidden>
+    <h2>Quem vai jogar?<span>Digite seu nome</span></h2>
+    <p>Use sempre o mesmo nome: a cada partida seus pontos vão somando no ranking do mês.</p>
+    <div class="name" id="nick"></div>
+    <div class="kb" id="kb"></div>
+  </section>
+
+  <section class="layer" id="end" hidden>
+    <h2 id="endT"></h2>
+    <div class="res" id="resE"></div>
+    <div class="rank" id="rankE"></div>
+    <div class="row"><button class="btn" id="again">Jogar de novo</button><button class="btn ghost" id="home">Sair</button></div>
+  </section>
+</div>
+
+<script>
+{
+// Imagens do quebra-cabeça (verticais 1080 x 1920). Para trocar ou incluir fotos, basta colocar o arquivo em img/ e adicionar aqui.
+const IMAGENS=[
+  {f:'casa.jpg',n:'Casa protegida'},
+  {f:'escritorio.jpg',n:'Escritório'},
+  {f:'condominio.jpg',n:'Condomínio'},
+  {f:'oficina.jpg',n:'Oficina do Noel'}
+];
+const C=3, R=4, N=C*R, IMG_AR=1080/1920, IDLE_END=30000, IDLE_PLAY=60000, TOP=5, KEY='quebra-cabeca-orsegups';
+const $=id=>document.getElementById(id);
+const app=$('app'), board=$('board');
+let img=IMAGENS[0], order=[], sel=null, moves=0, t0=0, tick=null, idle=null, playing=false, nick='', player='', lastImg=-1;
+
+const fmt=ms=>{const s=Math.max(0,Math.floor(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function size(){
+  const cs=getComputedStyle(app), r=app.getBoundingClientRect();
+  const W=r.width-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight);
+  const H=r.height-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  const gap=parseFloat(cs.rowGap||cs.gap);
+  const fixed=document.querySelector('.top').offsetHeight+document.querySelector('.strip').offsetHeight+gap*2;
+  let w=Math.min(W,1300), h=w/IMG_AR;
+  if(h>H-fixed){h=H-fixed;w=h*IMG_AR}
+  app.style.setProperty('--w',w+'px'); app.style.setProperty('--h',h+'px');
+}
+const sizeObs=new ResizeObserver(size); sizeObs.observe(app);
+board.style.setProperty('--c',C); board.style.setProperty('--r',R);
+
+let ac=null;
+function tone(f,d=.18,delay=0,type='triangle',v=.16){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+delay;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const sPick=()=>tone(660,.08,0,'sine',.1);
+const sSwap=()=>tone(440,.1,0,'sine',.1);
+const sLock=()=>{tone(1047,.2);tone(1319,.25,.07)};
+const sWin=()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.25,i*.16));
+
+// embaralha sem deixar nenhuma peça no lugar certo no início
+function shuffle(){
+  let a; do{ a=[...Array(N).keys()]; for(let i=N-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} }while(a.some((p,i)=>p===i));
+  return a;
+}
+const posBg=p=>{const x=p%C,y=Math.floor(p/C);return `${x/(C-1)*100}% ${y/(R-1)*100}%`};
+
+function render(){
+  board.innerHTML=order.map((p,i)=>`<button class="pc${p===i?' ok':''}" data-i="${i}" aria-label="Peça ${i+1}" style="background-image:url(img/${img.f});background-size:${C*100}% ${R*100}%;background-position:${posBg(p)}"></button>`).join('')+`<div class="ref" id="ref" style="background-image:url(img/${img.f})"></div>`;
+  draw();
+}
+function draw(){
+  $('moves').textContent=moves;
+  $('okc').textContent=order.filter((p,i)=>p===i).length+' de '+N;
+  $('time').textContent=fmt(playing?Date.now()-t0:0);
+}
+
+function setup(){
+  let i; do{ i=Math.floor(Math.random()*IMAGENS.length) }while(IMAGENS.length>1&&i===lastImg); lastImg=i; img=IMAGENS[i];
+  order=shuffle(); sel=null; moves=0; board.classList.remove('done'); render();
+}
+
+function start(){
+  [$('attract'),$('end'),$('named')].forEach(l=>l.hidden=true);
+  setup(); playing=true; t0=Date.now(); clearInterval(tick); tick=setInterval(draw,500); bump();
+}
+function bump(){clearTimeout(idle);idle=setTimeout(home,IDLE_PLAY)}
+
+board.addEventListener('click',e=>{
+  if(!playing)return; const b=e.target.closest('.pc'); if(!b||b.classList.contains('ok'))return; bump();
+  const i=+b.dataset.i;
+  if(sel===null){ sel=i; b.classList.add('sel'); sPick(); return }
+  if(sel===i){ b.classList.remove('sel'); sel=null; return }
+  const a=sel; sel=null; moves++;
+  [order[a],order[i]]=[order[i],order[a]];
+  const was=order.filter((p,k)=>p===k).length;
+  render();
+  [a,i].forEach(k=>board.querySelector(`[data-i="${k}"]`).classList.add('swap'));
+  if(order[a]===a||order[i]===i) sLock(); else sSwap();
+  if(order.every((p,k)=>p===k)) win();
+});
+
+const peek=$('peek');
+const showRef=on=>{const r=$('ref'); if(r) r.classList.toggle('on',on)};
+peek.addEventListener('pointerdown',()=>showRef(true));
+['pointerup','pointerleave','pointercancel'].forEach(t=>peek.addEventListener(t,()=>showRef(false)));
+peek.addEventListener('click',()=>{ showRef(true); setTimeout(()=>showRef(false),1500) });
+
+// ===== Ranking do mês por jogador (nome antes de jogar, pontos somados) =====
+const RKEY=KEY+'-mes', MAXR=400;
+const mes=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)};
+const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/\s+/g,' ').trim();
+const loadR=()=>{try{const r=JSON.parse(localStorage.getItem(RKEY)||'{}');return r.m===mes()&&Array.isArray(r.list)?r.list:[]}catch(e){return []}};
+const saveR=l=>{try{localStorage.setItem(RKEY,JSON.stringify({m:mes(),list:l.slice(0,MAXR)}))}catch(e){}};
+function addPts(p){const l=loadR(),k=norm(player);let r=l.find(x=>norm(x.name)===k);if(!r){r={name:player,pts:0,plays:0};l.push(r)}r.pts+=p;r.plays++;l.sort((a,b)=>b.pts-a.pts);saveR(l);return {l,r,pos:l.indexOf(r)+1}}
+function rankHTML(l,me){
+  if(!l.length)return '<h3>Ranking do mês</h3><p class="empty">Ninguém jogou este mês ainda. Seja o primeiro!</p>';
+  const row=(r,i)=>`<li class="${me&&norm(r.name)===norm(me)?'me':''}"><b>${i+1}º</b><span class="n">${esc(r.name)}</span><span class="t">${r.pts} pts</span><span class="m">${r.plays} ${r.plays===1?'partida':'partidas'}</span></li>`;
+  let h='<h3>Ranking do mês</h3><ol>'+l.slice(0,TOP).map(row).join('')+'</ol>';
+  const i=me?l.findIndex(r=>norm(r.name)===norm(me)):-1;
+  if(i>=TOP)h+='<ol class="eu">'+row(l[i],i)+'</ol>';
+  return h;
+}
+function askName(){
+  nick=player||''; drawNick(); $('attract').hidden=true; $('end').hidden=true; $('named').hidden=false;
+  clearTimeout(idle); idle=setTimeout(home,IDLE_END*2);
+}
+function drawNick(){$('nick').textContent=nick||' ';$('nick').classList.remove('erro')}
+$('kb').innerHTML='QWERTYUIOPASDFGHJKLÇZXCVBNM'.split('').map(k=>`<button data-k="${k}">${k}</button>`).join('')+'<button class="wide" data-k="sp">Espaço</button><button class="wide" data-k="del">Apagar</button><button class="wide" data-k="back">Voltar</button><button class="ok" data-k="ok">Jogar</button>';
+$('kb').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return; const k=b.dataset.k;
+  clearTimeout(idle); idle=setTimeout(home,IDLE_END*2); tone(880,.05,0,'sine',.08);
+  if(k==='del')nick=nick.slice(0,-1);
+  else if(k==='sp'){if(nick&&!nick.endsWith(' ')&&nick.length<14)nick+=' '}
+  else if(k==='back')return home();
+  else if(k==='ok'){const n=nick.replace(/\s+/g,' ').trim(); if(n.length<2){$('nick').classList.add('erro');return} player=n; return start()}
+  else if(nick.length<14)nick+=k;
+  drawNick();
+});
+
+function win(){
+  playing=false; clearInterval(tick); clearTimeout(idle); const ms=Date.now()-t0;
+  board.classList.add('done'); sWin(); draw(); $('time').textContent=fmt(ms);
+  const p=Math.max(100,1500-Math.round(ms/1000)*8-Math.max(0,moves-N)*15);
+  const R=addPts(p);
+  setTimeout(()=>{
+    $('endT').innerHTML=`Montou, ${esc(player)}!<span>${esc(img.n)}</span>`;
+    $('resE').innerHTML=`<div class="stat"><small>Seu tempo</small><strong>${fmt(ms)}</strong></div><div class="stat"><small>Jogadas</small><strong>${moves}</strong></div><div class="stat"><small>Pontos nesta partida</small><strong>+${p}</strong></div><div class="stat"><small>Seu total no mês</small><strong>${R.r.pts}</strong></div>`;
+    $('rankE').innerHTML=rankHTML(R.l,player);
+    $('end').hidden=false; idle=setTimeout(home,IDLE_END);
+  },1800);
+}
+
+function home(){
+  clearTimeout(idle); clearInterval(tick); playing=false; player='';
+  $('named').hidden=true; $('end').hidden=true;
+  $('rankA').innerHTML=rankHTML(loadR(),null);
+  setup(); $('attract').hidden=false;
+}
+
+const h=IMAGENS[0].f;
+$('hero').innerHTML=[...Array(N).keys()].map(p=>`<i style="background-image:url(img/${h});background-position:${posBg(p)}"></i>`).join('');
+$('play').addEventListener('click',askName);
+$('again').addEventListener('click',()=>player?start():askName());
+$('home').addEventListener('click',home);
+home();
+}
+</script>
