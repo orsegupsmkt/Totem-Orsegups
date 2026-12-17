@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no,viewport-fit=cover">
 <script src="../../comum/trava-toque.js"></script>
 <title>Quebra-cabeça Orsegups</title>
-<meta name="claude:search" content="Quebra-cabeça de mesa para totem touchscreen vertical, igual ao de papelão: vinte peças recortadas com encaixes ficam soltas sobre a mesa e o jogador arrasta e junta umas nas outras em qualquer lugar, olhando a tampa da caixa como referência. Peças que se encaixam grudam e passam a andar juntas. Visual azul-marinho e amarelo da marca, com cronômetro e ranking do mês.">
+<meta name="claude:search" content="Quebra-cabeça de mesa para totem touchscreen vertical, igual ao de papelão: vinte peças com encaixes redondos e borda branca de papelão ficam soltas sobre a mesa e o jogador arrasta e junta umas nas outras em qualquer lugar, olhando a tampa da caixa como referência. Peças que se encaixam grudam e passam a andar juntas. Visual azul-marinho e amarelo da marca, com cronômetro e ranking do mês.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="../../comum/poppins.css">
 <script src="../../comum/portal-jogo.js" defer></script>
@@ -31,25 +31,26 @@ h1 span{color:var(--gold)}
 .lid{all:unset;cursor:pointer;display:flex;align-items:center;gap:clamp(8px,1vh,16px);border:2px solid var(--gold);border-radius:clamp(10px,1.4vh,22px);padding:clamp(5px,.6vh,10px) clamp(10px,1.2vh,20px) clamp(5px,.6vh,10px) clamp(5px,.6vh,10px);color:var(--gold);font-weight:800;font-size:clamp(13px,1.6vh,28px);line-height:1.15}
 .lid i{display:block;height:clamp(48px,6.4vh,120px);aspect-ratio:4/5;border-radius:6px;background:center/cover no-repeat;box-shadow:0 3px 0 rgba(0,0,0,.4)}
 .mesa{position:relative;flex:1;border-radius:clamp(12px,1.6vh,28px);background:radial-gradient(ellipse at 50% 40%,#173170,#0c1f4d 75%);box-shadow:inset 0 0 60px rgba(0,0,0,.45);overflow:hidden}
-.big{position:absolute;inset:0;z-index:950;display:grid;place-items:center;background:rgba(8,20,46,.85);opacity:0;pointer-events:none;transition:opacity .25s}
+.big{position:absolute;inset:0;z-index:150000;display:grid;place-items:center;background:rgba(8,20,46,.85);opacity:0;pointer-events:none;transition:opacity .25s}
 .big.on{opacity:1;pointer-events:auto}
 .big div{height:min(80%,calc((100% - 40px)*1.25));aspect-ratio:4/5;background:center/cover no-repeat;border:clamp(6px,.8vh,12px) solid #fff;border-radius:8px;box-shadow:0 20px 50px rgba(0,0,0,.6)}
-.pz{position:absolute;left:0;top:0;pointer-events:none;will-change:transform;filter:drop-shadow(0 2px 0 #06122e) drop-shadow(0 5px 6px rgba(0,0,0,.45))}
+.pz{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}
+.pz.sd{filter:drop-shadow(0 6px 6px rgba(0,0,0,.5))}
 .pz svg{display:block;width:100%;height:100%;overflow:visible;pointer-events:none}
 .pz .hit{pointer-events:fill;cursor:grab}
-.pz.drag{filter:drop-shadow(0 2px 0 #06122e) drop-shadow(0 18px 16px rgba(0,0,0,.55))}
+.pz.sd.drag{filter:drop-shadow(0 22px 18px rgba(0,0,0,.55))}
 .pz.flash .cut{stroke:var(--green);stroke-width:5}
-.mesa.done .pz{filter:drop-shadow(0 2px 0 #06122e) drop-shadow(0 10px 20px rgba(0,0,0,.5))}
+.mesa.done .pz.sd{filter:drop-shadow(0 12px 22px rgba(0,0,0,.55))}
 .mesa.done .pz .bev,.mesa.done .pz .cut{opacity:0;transition:opacity .8s}
 .btn{all:unset;cursor:pointer;background:var(--gold);color:#0a1a3a;font-weight:800;border-radius:999px;padding:clamp(12px,1.8vh,30px) clamp(26px,4vh,70px);font-size:clamp(17px,2.4vh,42px);text-align:center;box-shadow:0 6px 0 #b48f00}
 .btn:active{transform:translateY(4px);box-shadow:0 2px 0 #b48f00}
 .btn.ghostb{background:transparent;color:var(--ink);box-shadow:none;border:2px solid rgba(255,255,255,.4)}
-.layer{position:absolute;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,2.2vh,40px);padding:calc(env(safe-area-inset-top,0px) + 24px) max(5vw,16px) calc(env(safe-area-inset-bottom,0px) + 24px);background:rgba(8,20,46,.94);text-align:center}
+.layer{position:absolute;inset:0;z-index:200000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,2.2vh,40px);padding:calc(env(safe-area-inset-top,0px) + 24px) max(5vw,16px) calc(env(safe-area-inset-bottom,0px) + 24px);background:rgba(8,20,46,.94);text-align:center}
 .layer h2{margin:0;font-weight:800;font-size:clamp(30px,5vh,96px);line-height:1.05;letter-spacing:-.02em}
 .layer h2 span{color:var(--gold);display:block;font-size:.55em;margin-top:.3em}
 .layer p{margin:0;color:var(--soft);font-size:clamp(16px,2vh,36px);max-width:26em}
 .hero{position:relative;width:clamp(200px,28vh,520px);aspect-ratio:4/5}
-.hero .pz.up{filter:drop-shadow(0 2px 0 #06122e) drop-shadow(0 16px 14px rgba(0,0,0,.6))}
+.hero .pz.sd.up{filter:drop-shadow(0 18px 14px rgba(0,0,0,.6))}
 .tap{animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.05)}}
 .rank{width:min(100%,clamp(300px,52vh,760px));background:rgba(255,255,255,.06);border:1px solid rgba(247,198,0,.3);border-radius:clamp(12px,1.6vh,26px);padding:clamp(12px,1.6vh,28px)}
@@ -136,10 +137,10 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function edge(x0,y0,ax,ay,ox,oy,d,j){
   const P=(u,v)=>{u=50+(u-50)*j.w+j.s;v*=j.h;return `${(x0+ax*u+ox*v*d).toFixed(2)},${(y0+ay*u+oy*v*d).toFixed(2)}`};
   if(!d) return `L${(x0+ax*100).toFixed(2)},${(y0+ay*100).toFixed(2)}`;
-  return `L${P(38,0)}C${P(42,0)} ${P(43,4)} ${P(41,8)}C${P(37,16)} ${P(42,25)} ${P(50,25)}C${P(58,25)} ${P(63,16)} ${P(59,8)}C${P(57,4)} ${P(58,0)} ${P(62,0)}L${(x0+ax*100).toFixed(2)},${(y0+ay*100).toFixed(2)}`;
+  return `L${P(36,0)}C${P(42,0)} ${P(45,3)} ${P(43,7)}C${P(38,14)} ${P(40,27)} ${P(50,27)}C${P(60,27)} ${P(62,14)} ${P(57,7)}C${P(55,3)} ${P(58,0)} ${P(64,0)}L${(x0+ax*100).toFixed(2)},${(y0+ay*100).toFixed(2)}`;
 }
 function cuts(){
-  const f=()=>({d:Math.random()<.5?1:-1,s:(Math.random()-.5)*10,w:.92+Math.random()*.16,h:.9+Math.random()*.12});
+  const f=()=>({d:Math.random()<.5?1:-1,s:(Math.random()-.5)*8,w:.94+Math.random()*.12,h:.92+Math.random()*.1});
   return {h:[...Array(R+1)].map((_,r)=>[...Array(C)].map(()=>r>0&&r<R?f():0)), v:[...Array(R)].map(()=>[...Array(C+1)].map((_,c)=>c>0&&c<C?f():0))};
 }
 // o encaixe é o mesmo visto dos dois lados: ao percorrer ao contrário, o deslocamento troca de sinal
@@ -149,22 +150,30 @@ function shape(c,r,k){
   return 'M0,0'+edge(0,0,1,0,0,-1,T?-T.d:0,T||z)+edge(100,0,0,1,1,0,Rt?Rt.d:0,Rt||z)+edge(100,100,-1,0,0,1,B?B.d:0,B||z)+edge(0,100,0,-1,-1,0,L?-L.d:0,L||z)+'Z';
 }
 let uid=0;
-function pieceSVG(c,r,k,file){
-  const id='p'+(uid++), d=shape(c,r,k);
-  return `<svg viewBox="${-M} ${-M} ${100+2*M} ${100+2*M}"><defs><clipPath id="${id}"><path d="${d}"/></clipPath></defs><g clip-path="url(#${id})">`+
+const TH=5; // espessura do papelão, em unidades de peça (de 100)
+const VB=`viewBox="${-M} ${-M} ${100+2*M} ${100+2*M}"`;
+function faceSVG(c,r,d,file){
+  const id='p'+(uid++);
+  return `<svg ${VB}><defs><clipPath id="${id}"><path d="${d}"/></clipPath></defs><g clip-path="url(#${id})">`+
     `<image href="img/${file}" x="${-c*100}" y="${-r*100}" width="${C*100}" height="${R*100}" preserveAspectRatio="xMidYMid slice"/>`+
-    `<path class="bev" d="${d}" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="3" transform="translate(1.2 1.2)"/>`+
-    `<path class="bev" d="${d}" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="3" transform="translate(-1.2 -1.2)"/></g>`+
-    `<path class="cut" d="${d}" fill="none" stroke="rgba(20,20,30,.55)" stroke-width="1"/>`+
+    `<path class="bev" d="${d}" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="2.4" transform="translate(.9 .9)"/>`+
+    `<path class="bev" d="${d}" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="2.4" transform="translate(-.9 -.9)"/></g>`+
+    `<path class="cut" d="${d}" fill="none" stroke="rgba(40,35,30,.6)" stroke-width=".9"/>`+
     `<path class="hit" d="${d}" fill="transparent"/></svg>`;
+}
+// lateral da peça: o recorte repetido para baixo, como a borda branca do papelão
+function sideSVG(d){
+  let h='';
+  for(let i=TH;i>0;i--) h+=`<path d="${d}" transform="translate(${(i*.18).toFixed(2)} ${i})" fill="${i===TH?'#a79d8a':'#ece6d8'}" stroke="${i===TH?'#8d8370':'#d8d0bf'}" stroke-width=".6"/>`;
+  return `<svg ${VB}>${h}<path d="${d}" fill="#f6f2ea"/></svg>`;
 }
 
 // ===== Mesa: posições em unidades de peça a partir do canto da mesa =====
 function size(){ cell=Math.min(mesa.clientWidth/6,mesa.clientHeight/9.2); pcs.forEach(place) }
 function place(p){
   const s=cell*(1+2*M/100);
-  p.el.style.width=p.el.style.height=s+'px';
-  p.el.style.transform=`translate(${(p.x-M/100)*cell}px,${(p.y-M/100)*cell}px)`;
+  const t=`translate(${(p.x-M/100)*cell}px,${(p.y-M/100)*cell}px)`;
+  for(const e of [p.el,p.sd]){ e.style.width=e.style.height=s+'px'; e.style.transform=t; }
 }
 function scatter(){
   const W=mesa.clientWidth/cell, H=mesa.clientHeight/cell, pt=1.28;
@@ -192,15 +201,16 @@ const sWin=()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.25,i*.16));
 
 function setup(){
   let i; do{ i=Math.floor(Math.random()*IMAGENS.length) }while(IMAGENS.length>1&&i===lastImg); lastImg=i; img=IMAGENS[i];
-  pcs.forEach(p=>p.el.remove()); pcs=[]; mesa.classList.remove('done'); zTop=10;
+  pcs.forEach(p=>{p.el.remove();p.sd.remove()}); pcs=[]; mesa.classList.remove('done'); zTop=10;
   $('lidimg').style.backgroundImage=$('bigimg').style.backgroundImage=`url(img/${img.f})`;
   const k=cuts();
   for(let r=0;r<R;r++)for(let c=0;c<C;c++){
-    const el=document.createElement('div'); el.className='pz'; el.innerHTML=pieceSVG(c,r,k,img.f);
-    const p={c,r,x:0,y:0,el}; p.g=[p]; el.style.zIndex=zTop++; mesa.appendChild(el); pcs.push(p);
+    const d=shape(c,r,k), sd=document.createElement('div'), el=document.createElement('div');
+    sd.className='pz sd'; sd.innerHTML=sideSVG(d); el.className='pz'; el.innerHTML=faceSVG(c,r,d,img.f);
+    const p={c,r,x:0,y:0,el,sd}; p.g=[p]; p.z=zTop++; mesa.append(sd,el); pcs.push(p);
     el.querySelector('.hit').addEventListener('pointerdown',e=>grab(e,p));
   }
-  size(); scatter(); draw();
+  layer(null); size(); scatter(); draw();
 }
 const joined=()=>pcs.filter(p=>p.g.length>1).length;
 function draw(){ $('okc').textContent=joined()+' de '+N; $('time').textContent=fmt(playing?Date.now()-t0:0) }
@@ -210,7 +220,7 @@ function grab(e,p){
   if(!playing||drag)return; e.preventDefault(); bump();
   const r=mesa.getBoundingClientRect(), mx=(e.clientX-r.left)/cell, my=(e.clientY-r.top)/cell;
   drag={g:p.g,id:e.pointerId,lx:mx,ly:my};
-  p.g.forEach(q=>{q.el.style.zIndex=50000+(zTop++);q.el.classList.add('drag')}); sPick();
+  p.g.forEach(q=>{q.sd.style.zIndex=90000;q.el.style.zIndex=90001;q.sd.classList.add('drag')}); sPick();
 }
 addEventListener('pointermove',e=>{
   if(!drag||e.pointerId!==drag.id)return;
@@ -220,7 +230,7 @@ addEventListener('pointermove',e=>{
 });
 function drop(e){
   if(!drag||e.pointerId!==drag.id)return;
-  let g=drag.g; drag=null; g.forEach(q=>q.el.classList.remove('drag')); bump();
+  let g=drag.g; drag=null; g.forEach(q=>q.sd.classList.remove('drag')); bump();
   layer(g);
   // procura vizinhos que estão quase no lugar e encaixa
   let hit=true, any=false;
@@ -252,7 +262,9 @@ addEventListener('pointerup',drop); addEventListener('pointercancel',drop);
 function layer(last){
   zTop++;
   pcs.forEach(p=>{ if(p.g===last) p.z=zTop; });
-  pcs.forEach(p=>{ p.el.style.zIndex=(N+1-p.g.length)*1000+(p.z||0)%1000; });
+  // cada grupo é uma camada: todas as laterais embaixo e todas as faces em cima,
+  // assim a borda do papelão só aparece no contorno de fora, como na mesa de verdade
+  pcs.forEach(p=>{ const b=((N+1-p.g.length)*1000+(p.g[0].z||0)%1000)*2; p.sd.style.zIndex=b; p.el.style.zIndex=b+1; });
 }
 function start(){
   [$('attract'),$('end'),$('named')].forEach(l=>l.hidden=true);
@@ -303,7 +315,7 @@ function win(){
   playing=false; clearInterval(tick); clearTimeout(idle); const ms=Date.now()-t0;
   // centraliza o quebra-cabeça montado na mesa
   const W=mesa.clientWidth/cell, H=mesa.clientHeight/cell, p0=pcs.find(p=>p.c===0&&p.r===0), dx=(W-C)/2-p0.x, dy=(H-R)/2-p0.y;
-  pcs.forEach(p=>{p.el.style.transition='transform .7s ease';p.x+=dx;p.y+=dy;place(p)});
+  pcs.forEach(p=>{p.el.style.transition=p.sd.style.transition='transform .7s ease';p.x+=dx;p.y+=dy;place(p)});
   mesa.classList.add("done"); sWin(); draw(); $("time").textContent=fmt(ms);
   const pts=Math.max(100,2000-Math.round(ms/1000)*5);
   const Rk=addPts(pts);
@@ -322,16 +334,18 @@ function home(){
   setup(); $('attract').hidden=false;
 }
 
-// Capa: o quebra-cabeça quase montado, com uma peça fora
+// Capa: o quebra-cabeça quase montado, com duas peças fora
 {
   const k=cuts(), hero=$('hero'), f=IMAGENS[0].f, sw=100*(1+2*M/100)/C, sh=100*(1+2*M/100)/R;
-  let h='';
+  let sides='', faces='', loose='';
   for(let r=0;r<R;r++)for(let c=0;c<C;c++){
-    const up=c===2&&r===1;
-    const tx=(c-M/100)*100/C+(up?16:0), ty=(r-M/100)*100/R+(up?-5:0);
-    h+=`<div class="pz${up?' up':''}" style="width:${sw}%;height:${sh}%;left:${tx}%;top:${ty}%;${up?'rotate:12deg;z-index:50':''}">${pieceSVG(c,r,k,f)}</div>`;
+    const up=(c===2&&r===1)||(c===0&&r===3), d=shape(c,r,k);
+    const tx=(c-M/100)*100/C+(up?(c?20:-22):0), ty=(r-M/100)*100/R+(up?(c?-6:8):0);
+    const st=`width:${sw}%;height:${sh}%;left:${tx}%;top:${ty}%;${up?`rotate:${c?14:-18}deg;`:''}`;
+    const sdv=`<div class="pz sd${up?' up':''}" style="${st}">${sideSVG(d)}</div>`, fc=`<div class="pz" style="${st}">${faceSVG(c,r,d,f)}</div>`;
+    if(up) loose+=sdv+fc; else { sides+=sdv; faces+=fc; }
   }
-  hero.innerHTML=h;
+  hero.innerHTML=sides+faces+loose;
 }
 $('play').addEventListener('click',askName);
 $('again').addEventListener('click',()=>player?start():askName());
